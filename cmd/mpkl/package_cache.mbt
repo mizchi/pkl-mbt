@@ -125,7 +125,7 @@ fn package_cache_roots_from(configured : Array[String]) -> Array[String] {
 }
 
 ///|
-fn cli_hex_value(c : UInt16) -> Int? {
+fn cli_hex_value(c : UInt16) -> Int32? {
   if c >= '0' && c <= '9' {
     Some(c.to_int() - '0'.to_int())
   } else if c >= 'a' && c <= 'f' {

@@ -265,7 +265,7 @@ fn push_narrowed_type_binding(
       }
       match narrowed {
         Some(typ) =>
-          target_cache.push({ name, typ, alias_decl: None, bound: None })
+          target_cache.push({ name, typ, alias_decl: None, bound: None, })
         None => ()
       }
     }
@@ -517,7 +517,7 @@ fn class_properties_to_members(
       Some(_) => DefaultedType(typ)
       None => typ
     }
-    members.push({ name: property.name, typ: member_type })
+    members.push({ name: property.name, typ: member_type, })
   }
   members
 }
@@ -851,7 +851,7 @@ fn type_exports_from_parse_result(parsed : ParseResult) -> Array[TypeExport] {
     match declaration {
       ClassDeclaration(class_decl) =>
         match lookup_type(type_env, class_decl.name) {
-          Some(typ) => exports.push({ name: class_decl.name, typ })
+          Some(typ) => exports.push({ name: class_decl.name, typ, })
           None => ()
         }
       // PKL-137: typealiases participate in the importing / amending
@@ -862,7 +862,7 @@ fn type_exports_from_parse_result(parsed : ParseResult) -> Array[TypeExport] {
       // import lookup populates the child's type env with them.
       TypeAliasDeclaration(type_alias) =>
         match lookup_type(type_env, type_alias.name) {
-          Some(typ) => exports.push({ name: type_alias.name, typ })
+          Some(typ) => exports.push({ name: type_alias.name, typ, })
           None => ()
         }
       FunctionDeclaration(_) => ()

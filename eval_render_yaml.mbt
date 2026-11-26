@@ -8,7 +8,7 @@
 /// renderer entry points stash the mode in `yaml_render_mode_ref`
 /// for `render_yaml_string` to consult — saves threading the
 /// parameter through every helper in the chain.
-let yaml_render_mode_ref : Ref[String] = { val: "compat" }
+let yaml_render_mode_ref : Ref[String] = { val: "compat", }
 
 ///|
 fn yaml_render_mode_current() -> String {
@@ -27,7 +27,7 @@ pub fn render_value_as_yaml(value : Value) -> String {
 /// the historical default-"compat" behaviour intact.
 pub fn render_value_as_yaml_with_mode(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
   is_stream : Bool,
   mode : String,
 ) -> String {
@@ -41,7 +41,7 @@ pub fn render_value_as_yaml_with_mode(
 ///|
 pub fn render_value_as_yaml_fragment_with_mode(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
   is_stream : Bool,
   mode : String,
 ) -> String {
@@ -57,20 +57,23 @@ pub fn render_value_as_yaml_fragment_with_mode(
 ///|
 pub fn render_value_as_yaml_with_indent_width(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
 ) -> String {
   render_value_as_yaml_with_options(value, indent_width, false)
 }
 
 ///|
-pub fn render_value_as_yaml_stream(value : Value, indent_width : Int) -> String {
+pub fn render_value_as_yaml_stream(
+  value : Value,
+  indent_width : Int32,
+) -> String {
   render_value_as_yaml_with_options(value, indent_width, true)
 }
 
 ///|
 pub fn render_value_as_yaml_with_options(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
   is_stream : Bool,
 ) -> String {
   let buf = StringBuilder()
@@ -91,7 +94,7 @@ pub fn render_value_as_yaml_fragment(value : Value) -> String {
 ///|
 pub fn render_value_as_yaml_fragment_with_options(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
   is_stream : Bool,
 ) -> String {
   let text = render_value_as_yaml_with_options(value, indent_width, is_stream)
@@ -103,7 +106,7 @@ pub fn render_value_as_yaml_fragment_with_options(
 }
 
 ///|
-fn yaml_normalize_indent_width(indent_width : Int) -> Int {
+fn yaml_normalize_indent_width(indent_width : Int32) -> Int32 {
   if indent_width < 1 {
     1
   } else {
@@ -114,7 +117,7 @@ fn yaml_normalize_indent_width(indent_width : Int) -> Int {
 ///|
 fn render_yaml_stream_root(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   match value {
@@ -162,7 +165,7 @@ fn render_yaml_stream_root(
 ///|
 fn render_yaml_root(
   value : Value,
-  indent_width : Int,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   match render_directive_text(value) {
@@ -222,8 +225,8 @@ fn render_yaml_root(
 ///|
 fn render_yaml_mapping_members(
   members : Array[ValueMember],
-  indent : Int,
-  indent_width : Int,
+  indent : Int32,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   let visible = visible_members(members)
@@ -238,8 +241,8 @@ fn render_yaml_mapping_members(
 ///|
 fn render_yaml_mapping_entries(
   entries : Array[ValueEntry],
-  indent : Int,
-  indent_width : Int,
+  indent : Int32,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   for i = 0; i < entries.length(); i = i + 1 {
@@ -250,8 +253,8 @@ fn render_yaml_mapping_entries(
 ///|
 fn render_yaml_mapping_entry(
   entry : ValueEntry,
-  indent : Int,
-  indent_width : Int,
+  indent : Int32,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   match entry.key {
@@ -289,8 +292,8 @@ fn render_yaml_mapping_entry(
 ///|
 fn render_yaml_block_value(
   value : Value,
-  indent : Int,
-  indent_width : Int,
+  indent : Int32,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   match render_directive_text(value) {
@@ -429,8 +432,8 @@ fn render_yaml_block_value(
 ///|
 fn render_yaml_sequence(
   elements : Array[Value],
-  indent : Int,
-  indent_width : Int,
+  indent : Int32,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   for i = 0; i < elements.length(); i = i + 1 {
@@ -443,8 +446,8 @@ fn render_yaml_sequence(
 ///|
 fn render_yaml_seq_item(
   value : Value,
-  indent : Int,
-  indent_width : Int,
+  indent : Int32,
+  indent_width : Int32,
   buf : StringBuilder,
 ) -> Unit {
   // The first sub-member or sub-element shares the `- ` line; the rest are
@@ -595,8 +598,8 @@ fn render_yaml_seq_item(
 /// lines that preserve the run).
 fn yaml_string_block_scalar_info(
   s : String,
-  indent_width : Int,
-) -> (String, Array[String], Int)? {
+  indent_width : Int32,
+) -> (String, Array[String], Int32)? {
   if s.length() == 0 {
     return None
   }
@@ -673,8 +676,8 @@ fn yaml_string_block_scalar_info(
 fn render_yaml_block_scalar(
   indicator : String,
   lines : Array[String],
-  trailing : Int,
-  content_indent : Int,
+  trailing : Int32,
+  content_indent : Int32,
   buf : StringBuilder,
 ) -> Unit {
   buf.write_char(' ')
@@ -1005,7 +1008,7 @@ fn yaml_is_v12_unsigned_exponent_spelling(s : String) -> Bool {
     return false
   }
   for i in 0..<(len - 1) {
-    if (s[i] == 'e' || s[i] == 'E') && s[i + 1] is ('0'..='9') {
+    if (s[i] == 'e' || s[i] == 'E') && s[i + 1] is ('0'..<='9') {
       return true
     }
   }
@@ -1028,7 +1031,7 @@ fn yaml_looks_like_number_v12(s : String) -> Bool {
       return false
     }
     for i in 2..<len {
-      if !(s[i] is ('0'..='7')) {
+      if !(s[i] is ('0'..<='7')) {
         return false
       }
     }
@@ -1040,7 +1043,7 @@ fn yaml_looks_like_number_v12(s : String) -> Bool {
     }
     for i in 2..<len {
       let c = s[i]
-      if !(c is ('0'..='9') || c is ('a'..='f') || c is ('A'..='F')) {
+      if !(c is ('0'..<='9') || c is ('a'..<='f') || c is ('A'..<='F')) {
         return false
       }
     }
@@ -1051,7 +1054,7 @@ fn yaml_looks_like_number_v12(s : String) -> Bool {
     idx = idx + 1
   }
   let int_start = idx
-  while idx < len && s[idx] is ('0'..='9') {
+  while idx < len && s[idx] is ('0'..<='9') {
     idx = idx + 1
   }
   let int_len = idx - int_start
@@ -1060,7 +1063,7 @@ fn yaml_looks_like_number_v12(s : String) -> Bool {
     saw_dot = true
     idx = idx + 1
     let frac_start = idx
-    while idx < len && s[idx] is ('0'..='9') {
+    while idx < len && s[idx] is ('0'..<='9') {
       idx = idx + 1
     }
     if int_len == 0 && idx == frac_start {
@@ -1076,7 +1079,7 @@ fn yaml_looks_like_number_v12(s : String) -> Bool {
       idx = idx + 1
     }
     let exp_start = idx
-    while idx < len && s[idx] is ('0'..='9') {
+    while idx < len && s[idx] is ('0'..<='9') {
       idx = idx + 1
     }
     if idx == exp_start {
@@ -1139,8 +1142,8 @@ fn yaml_looks_like_v11_only_number(s : String) -> Bool {
   for c in s {
     if c == '_' {
       has_underscore = true
-    } else if c is ('0'..='9') || c == '+' || c == '-' || c == '.' {
-      if c is ('0'..='9') {
+    } else if c is ('0'..<='9') || c == '+' || c == '-' || c == '.' {
+      if c is ('0'..<='9') {
         has_digit = true
       }
     } else {
@@ -1181,7 +1184,10 @@ fn yaml_looks_like_v11_only_number(s : String) -> Bool {
     return true
   }
   // Bare leading-zero octal `0\d+` is treated as int by 1.1.
-  if s[0] == '0' && len >= 2 && s[1] is ('0'..='9') && yaml_string_all_digits(s) {
+  if s[0] == '0' &&
+    len >= 2 &&
+    s[1] is ('0'..<='9') &&
+    yaml_string_all_digits(s) {
     return true
   }
   false
@@ -1190,7 +1196,7 @@ fn yaml_looks_like_v11_only_number(s : String) -> Bool {
 ///|
 fn yaml_string_all_digits(s : String) -> Bool {
   for c in s {
-    if !(c is ('0'..='9')) {
+    if !(c is ('0'..<='9')) {
       return false
     }
   }
@@ -1210,7 +1216,7 @@ fn yaml_looks_like_base60(s : String) -> Bool {
     idx = idx + 1
   }
   let head_start = idx
-  while idx < len && s[idx] is ('0'..='9') {
+  while idx < len && s[idx] is ('0'..<='9') {
     idx = idx + 1
   }
   if idx == head_start {
@@ -1222,7 +1228,7 @@ fn yaml_looks_like_base60(s : String) -> Bool {
   while idx < len && s[idx] == ':' {
     idx = idx + 1
     let group_start = idx
-    while idx < len && s[idx] is ('0'..='9') {
+    while idx < len && s[idx] is ('0'..<='9') {
       idx = idx + 1
     }
     if idx == group_start {
@@ -1231,7 +1237,7 @@ fn yaml_looks_like_base60(s : String) -> Bool {
   }
   if idx < len && s[idx] == '.' {
     idx = idx + 1
-    while idx < len && s[idx] is ('0'..='9') {
+    while idx < len && s[idx] is ('0'..<='9') {
       idx = idx + 1
     }
   }
@@ -1316,14 +1322,14 @@ fn yaml_coerce_key(value : Value) -> String {
 }
 
 ///|
-fn write_yaml_indent(buf : StringBuilder, indent : Int) -> Unit {
+fn write_yaml_indent(buf : StringBuilder, indent : Int32) -> Unit {
   for i = 0; i < indent; i = i + 1 {
     buf.write_char(' ')
   }
 }
 
 ///|
-fn write_yaml_inline_padding(buf : StringBuilder, indent_width : Int) -> Unit {
+fn write_yaml_inline_padding(buf : StringBuilder, indent_width : Int32) -> Unit {
   for i = 1; i < indent_width; i = i + 1 {
     buf.write_char(' ')
   }

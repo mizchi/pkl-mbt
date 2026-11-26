@@ -167,7 +167,7 @@ fn parse_string_literal_text(text : String) -> Expr {
 /// `\#(<expr that contains a "..." or #"..."# arg>)` segment is sliced
 /// at the correct closing `)` instead of being cut short by a `)` that
 /// happens to live inside a nested string literal.
-fn skip_string_at(s : String, start : Int) -> Int {
+fn skip_string_at(s : String, start : Int32) -> Int32 {
   if start >= s.length() {
     return start
   }
@@ -263,7 +263,7 @@ fn skip_string_at(s : String, start : Int) -> Int {
 /// The function returns a single `StringLiteral` when no interpolation
 /// fires, or `InterpolatedString(parts)` when at least one segment
 /// was lifted into an expression.
-fn assemble_string_parts(inner : String, hash_count : Int) -> Expr {
+fn assemble_string_parts(inner : String, hash_count : Int32) -> Expr {
   let is_raw = hash_count > 0
   let decode = fn(s : String) -> String {
     if is_raw {

@@ -64,8 +64,8 @@ fn set_collection_non_empty_message(elements : Array[Value]) -> String {
 ///|
 fn set_collection_index_range_message(
   index : Int64,
-  lower : Int,
-  upper : Int,
+  lower : Int32,
+  upper : Int32,
   elements : Array[Value],
 ) -> String {
   "Element index `\{index}` is out of range `\{lower}`..`\{upper}`. Collection: \{render_pcf_value_inline(SetValue(elements))}"
@@ -90,7 +90,7 @@ fn first_top_level_pure_deferred_entry_message(
 }
 
 ///|
-fn value_to_string_for_join(v : Value) -> String {
+fn value_to_string_for_join(v : Value, class_label? : String) -> String {
   match v {
     IntValue(n) => "\{n}"
     BoolValue(true) => "true"
@@ -112,7 +112,7 @@ fn value_to_string_for_join(v : Value) -> String {
         _ => {
           let buf = StringBuilder()
           let class_name = match find_object_class_tag(members) {
-            Some(name) => name
+            Some(name) => class_label.unwrap_or(name)
             None => ""
           }
           buf.write_string("new ")
@@ -263,7 +263,7 @@ fn eval_mapping_property(
       // PKL-148: lift the Mapping into a Map value preserving order.
       let kvs : Array[ValueEntry] = []
       for entry in entries {
-        kvs.push({ key: entry.key, value: entry.value })
+        kvs.push({ key: entry.key, value: entry.value, })
       }
       Some(MapValue(kvs))
     }
@@ -761,10 +761,19 @@ fn eval_set_method(
             if i > 0 {
               buf.write_string(separator)
             }
-            match elements[i] {
-              StringValue(s) => buf.write_string(s)
-              other => render_pcf_inline(other, 0, false, buf)
-            }
+            buf.write_string(
+              dispatch_value_to_string(
+                elements[i],
+                bindings,
+                env,
+                class_env,
+                cache,
+                stack,
+                declarations,
+                diagnostics,
+                resolve_import,
+              ),
+            )
           }
           Some(StringValue(buf.to_string()))
         }
@@ -887,7 +896,7 @@ fn eval_set_method(
           Some(v) => v
           None => return None
         }
-        entries.push({ key, value })
+        entries.push({ key, value, })
       }
       Some(MapValue(entries))
     }
@@ -1082,20 +1091,14 @@ fn eval_map_method(
         )
         return None
       }
-      let members : Array[ValueMember] = []
-      for entry in entries {
-        match entry.key {
-          StringValue(name) =>
-            members.push({
-              name,
-              value: entry.value,
-              source: None,
-              annotations: [],
-            })
-          _ => ()
-        }
-      }
-      Some(ObjectValue(tag_object_with_class(members, "Dynamic")))
+      Some(
+        ObjectValue(
+          tag_object_with_class(
+            map_entries_to_dynamic_members(entries),
+            "Dynamic",
+          ),
+        ),
+      )
     }
     "toList" => {
       if arg_values.length() != 0 {
@@ -1134,7 +1137,7 @@ fn eval_map_method(
             resolve_import,
           ) {
           Some(PairValue(new_key, new_value)) =>
-            result.push({ key: new_key, value: new_value })
+            result.push({ key: new_key, value: new_value, })
           Some(value) => {
             diagnostics.push(
               diag(
@@ -1171,7 +1174,7 @@ fn eval_map_method(
             diagnostics,
             resolve_import,
           ) {
-          Some(new_key) => result.push({ key: new_key, value: entry.value })
+          Some(new_key) => result.push({ key: new_key, value: entry.value, })
           None => return None
         }
       }
@@ -1200,7 +1203,7 @@ fn eval_map_method(
             diagnostics,
             resolve_import,
           ) {
-          Some(new_value) => result.push({ key: entry.key, value: new_value })
+          Some(new_value) => result.push({ key: entry.key, value: new_value, })
           None => return None
         }
       }
@@ -1306,14 +1309,14 @@ fn eval_map_method(
       let mut replaced = false
       for entry in entries {
         if values_equal(entry.key, arg_values[0]) {
-          result.push({ key: arg_values[0], value: arg_values[1] })
+          result.push({ key: arg_values[0], value: arg_values[1], })
           replaced = true
         } else {
           result.push(entry)
         }
       }
       if !replaced {
-        result.push({ key: arg_values[0], value: arg_values[1] })
+        result.push({ key: arg_values[0], value: arg_values[1], })
       }
       Some(MapValue(result))
     }
@@ -1591,7 +1594,7 @@ fn eval_mapping_method(
       }
       let kvs : Array[ValueEntry] = []
       for entry in entries {
-        kvs.push({ key: entry.key, value: entry.value })
+        kvs.push({ key: entry.key, value: entry.value, })
       }
       Some(MapValue(kvs))
     }

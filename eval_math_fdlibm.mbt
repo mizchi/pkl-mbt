@@ -1,4 +1,4 @@
-// fdlibm-style sin / cos / tan for byte-identical parity with
+// fdlibm-style sin / cos / tan / log10 for byte-identical parity with
 // Apple Pkl. Apple Pkl runs as a GraalVM `native-image` AOT binary
 // whose `Math.sin`/`Math.cos`/`Math.tan` go through Java's
 // `StrictMath` — itself a port of Sun's fdlibm. macOS `libm`'s
@@ -16,6 +16,32 @@
 // MoonBit `fdlibm-trig` library later — only the public
 // `fdlibm_sin` / `fdlibm_cos` / `fdlibm_tan` are part of the
 // outward surface.
+
+///|
+/// Range reduction and split log10(2) from fdlibm's e_log10.c.
+/// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+/// Developed at SunSoft, a Sun Microsystems, Inc. business.
+/// Permission to use, copy, modify, and distribute this
+/// software is freely granted, provided that this notice
+/// is preserved.
+fn fdlibm_log10(x : Double) -> Double {
+  if x <= 0.0 || !x.is_finite() {
+    return @math.log10(x)
+  }
+  let (normalized, adjustment) = if x < 0x1.0p-1022 {
+    (x * 0x1.0p54, -54)
+  } else {
+    (x, 0)
+  }
+  let bits = normalized.reinterpret_as_uint64()
+  let exponent = (bits >> 52).to_int() - 1023 + adjustment
+  let exponent = if exponent < 0 { exponent + 1 } else { exponent }
+  let fraction = @math.scalbn(x, -exponent)
+  let n = exponent.to_double()
+  let correction = n * 3.69423907715893078616e-13 +
+    4.34294481903251816668e-1 * @math.ln(fraction)
+  correction + n * 3.01029995663611771306e-1
+}
 
 ///|
 /// Higher half of π/2 — the trailing 33 bits of the mantissa are
@@ -133,7 +159,7 @@ fn fdlibm_kernel_cos(x : Double, y : Double) -> Double {
 /// `pio2_1t` so the cancellation in `x - n * π/2` is preserved to
 /// roughly twice the working precision. Returns the reduced
 /// argument (high + low parts) plus the quadrant index modulo 4.
-fn fdlibm_rem_pio2(x : Double) -> (Double, Double, Int) {
+fn fdlibm_rem_pio2(x : Double) -> (Double, Double, Int32) {
   let n_double = (x / math_pi_over_2()).round()
   let n = n_double.to_int64().to_int()
   // First Cody-Waite pass — accurate to ~85 bits.

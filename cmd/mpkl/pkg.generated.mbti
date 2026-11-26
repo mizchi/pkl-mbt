@@ -9,7 +9,8 @@ pub async fn fetch_uri_bytes(String) -> Bytes?
 pub fn package_cache_relative(String, String) -> String
 
 // Errors
-type PackageDownloadError derive(Eq)
+#derive(Eq)
+type PackageDownloadError
 
 // Types and methods
 type PackageCacheParts

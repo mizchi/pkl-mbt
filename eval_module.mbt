@@ -140,12 +140,12 @@ fn eval_imports(
           diagnostics,
           resolve_import,
         ) {
-        Some(value) => env.push({ name: decl.import_name, value })
+        Some(value) => env.push({ name: decl.import_name, value, })
         None => ()
       }
     } else {
       match resolve_import(decl.uri) {
-        Some(EvalOk(value)) => env.push({ name: decl.import_name, value })
+        Some(EvalOk(value)) => env.push({ name: decl.import_name, value, })
         Some(EvalError(errors)) =>
           for error in errors {
             diagnostics.push(error)
@@ -407,7 +407,7 @@ fn module_parent_reeval_env(
       if parent_local_binding_name(parent_bindings, bare) {
         continue
       }
-      local_env.push({ name: bare, value: binding.value })
+      local_env.push({ name: bare, value: binding.value, })
     }
   }
   local_env
@@ -438,7 +438,7 @@ fn module_parent_reeval_cache(
   }
   match module_members_super(owner_members) {
     Some(super_members) =>
-      local_cache.push({ name: "super", value: ObjectValue(super_members) })
+      local_cache.push({ name: "super", value: ObjectValue(super_members), })
     None => ()
   }
   local_cache
@@ -795,13 +795,13 @@ fn late_bind_module_parent_members(
       let bare_name = strip_member_visibility_prefix(rebound_member.name)
       if invisible {
         if find_binding(bindings, bare_name) is None {
-          rebound_cache.push({ name: bare_name, value: rebound_member.value })
+          rebound_cache.push({ name: bare_name, value: rebound_member.value, })
         }
       } else if find_binding(bindings, bare_name) is None {
         // A later inherited property (for example `output.value`) should
         // observe this already rebound collection, including its amended
         // default, rather than resolve the raw source binding again.
-        rebound_cache.push({ name: bare_name, value: rebound_member.value })
+        rebound_cache.push({ name: bare_name, value: rebound_member.value, })
       }
     }
   }
@@ -854,8 +854,8 @@ fn seed_late_bound_parent_hidden_cache(
       Some(resolved) => resolved
       None => value_member.value
     }
-    cache.push({ name: bare_name, value })
-    rebound_cache.push({ name: bare_name, value })
+    cache.push({ name: bare_name, value, })
+    rebound_cache.push({ name: bare_name, value, })
   }
 }
 
@@ -889,7 +889,7 @@ fn merge_module_members_preserving_override_sources(
     }
     match override_member {
       Some(value_member) if value_member.source is Some(_) =>
-        merged[i] = { ..merged_member, source: value_member.source }
+        merged[i] = { ..merged_member, source: value_member.source, }
       _ => ()
     }
   }
@@ -1045,7 +1045,7 @@ fn eval_import_glob_value(
                   _ => DeferredImportValue(visible_uri)
                 }
             }
-            entries.push({ key: StringValue(visible_uri), value })
+            entries.push({ key: StringValue(visible_uri), value, })
           }
           Some(MappingValue(entries))
         }
@@ -1315,7 +1315,8 @@ fn pkl_test_catch_form_kind(expr : Expr) -> PklTestCatchFormKind? {
 /// PKL-148o: shared core for `catch` / `catchOrNull` — evaluates the
 /// passed lambda body once, surfaces whether it threw (collected
 /// diagnostic) or returned a value, and lets the wrappers branch on
-/// the outcome. The probe runs `push_constrained_class_property_expr_diagnostics`
+/// the outcome. Pkl 0.33.1 forces the returned value before choosing
+/// that outcome. The probe runs `push_constrained_class_property_expr_diagnostics`
 /// first because some constraint failures are emitted at the
 /// expression-shape inspection phase rather than during evaluation.
 priv enum PklTestCatchOutcome {
@@ -1349,7 +1350,8 @@ fn eval_pkl_test_catch_outcome(
           resolve_import,
         ) {
         Some(value) =>
-          match deferred_error_message(value) {
+          match
+            first_rendered_deferred_error_message(value, force_thunks=true) {
             Some(message) => Some(ThrewOutcome(message))
             None =>
               if caught_diagnostics.length() > 0 {
@@ -1540,7 +1542,7 @@ fn eval_program(
   let bindings = all_eval_bindings(program)
   add_current_module_class_binding(class_env, program.bindings)
   if is_open_module {
-    cache.push({ name: "@__open_module", value: BoolValue(true) })
+    cache.push({ name: "@__open_module", value: BoolValue(true), })
   }
   eval_imports(
     program.imports,
@@ -1561,21 +1563,24 @@ fn eval_program(
   if program.imports.length() > 0 {
     let entries : Array[ValueEntry] = []
     for decl in program.imports {
+      if decl.is_glob {
+        continue
+      }
       entries.push({
         key: StringValue(decl.import_name),
         value: StringValue(decl.uri),
       })
     }
-    cache.push({ name: "@__module_imports", value: MapValue(entries) })
+    cache.push({ name: "@__module_imports", value: MapValue(entries), })
   }
   match current_module_path {
     Some(path) =>
-      cache.push({ name: "@__module_path", value: StringValue(path) })
+      cache.push({ name: "@__module_path", value: StringValue(path), })
     None => ()
   }
   match current_module_source {
     Some(source) =>
-      cache.push({ name: "@__module_source", value: StringValue(source) })
+      cache.push({ name: "@__module_source", value: StringValue(source), })
     None => ()
   }
   let current_module_is_amend = match program.module_relation {
@@ -1593,7 +1598,7 @@ fn eval_program(
   // the bare simple-name is used.
   match program.module_name {
     Some(name) =>
-      cache.push({ name: "@__module_name", value: StringValue(name) })
+      cache.push({ name: "@__module_name", value: StringValue(name), })
     None => ()
   }
   // PKL-140: `extends "parent.pkl"` exposes the parent module's class
@@ -1652,13 +1657,13 @@ fn eval_program(
           for parent_import in parent_imports {
             let name = strip_member_visibility_prefix(parent_import.name)
             if lookup_value(env, name) is None {
-              env.push({ name, value: parent_import.value })
+              env.push({ name, value: parent_import.value, })
             }
           }
         None => ()
       }
       if parent_members.length() > 0 {
-        cache.push({ name: "super", value: ObjectValue(parent_members) })
+        cache.push({ name: "super", value: ObjectValue(parent_members), })
         // Keep the module receiver separate from the ordinary `super`
         // slot. Evaluating `output { ... }` and other object amends pushes
         // their amended object under `super`; `module.toMap()` inside that
@@ -1705,7 +1710,7 @@ fn eval_program(
       if binding.type_name is None {
         match effective_binding_type_name(binding, module_parent_bindings) {
           Some(inherited) =>
-            bindings[i] = { ..binding, type_name: Some(inherited) }
+            bindings[i] = { ..binding, type_name: Some(inherited), }
           None => ()
         }
       }
@@ -1750,7 +1755,7 @@ fn eval_program(
             resolve_import,
           ) {
           Some(value) => {
-            cache.push({ name: binding.name, value })
+            cache.push({ name: binding.name, value, })
             Some(value)
           }
           None =>
@@ -1868,7 +1873,7 @@ fn eval_program(
             let value = deferred_error_value(
               "Property `\{strip_member_visibility_prefix(binding.name)}` has no value.",
             )
-            cache.push({ name: binding.name, value })
+            cache.push({ name: binding.name, value, })
             members.push({
               name: binding.name,
               value,
@@ -1897,7 +1902,7 @@ fn eval_program(
           resolve_import,
         ) {
         Some(value) => {
-          cache.push({ name: binding.name, value })
+          cache.push({ name: binding.name, value, })
           Some(value)
         }
         None =>
@@ -2011,7 +2016,7 @@ fn eval_program(
   // `is_hidden_member_name(field.name)`); internal references inside
   // the declaring module continue to flow through the bare-named entry
   // in `bindings` produced by `all_eval_bindings`.
-  let function_member_indices : Array[Int] = []
+  let function_member_indices : Array[Int32] = []
   for declaration in program.declarations {
     match declaration {
       FunctionDeclaration(function_decl) =>
@@ -2070,7 +2075,7 @@ fn eval_program(
     for idx in function_member_indices {
       let m = members[idx]
       let bare = strip_member_visibility_prefix(m.name)
-      captured_bindings.push({ name: bare, value: m.value })
+      captured_bindings.push({ name: bare, value: m.value, })
     }
     for binding in program.bindings {
       if binding.exported || binding.abstract_slot {
@@ -2088,7 +2093,7 @@ fn eval_program(
           [],
           resolve_import,
         ) {
-        Some(value) => captured_bindings.push({ name: binding.name, value })
+        Some(value) => captured_bindings.push({ name: binding.name, value, })
         None => ()
       }
     }
@@ -2988,7 +2993,7 @@ fn apply_convert_property_annotations_to_member(
       None => ()
     }
   }
-  { name, value: current, source: field.source, annotations: [] }
+  { name, value: current, source: field.source, annotations: [], }
 }
 
 ///|
@@ -3180,10 +3185,10 @@ fn apply_convert_property_render_function(
       }
       let call_cache = copy_value_bindings(captured_env)
       push_object_members_as_bindings(call_cache, outer_value)
-      call_cache.push({ name: "outer", value: outer_value })
+      call_cache.push({ name: "outer", value: outer_value, })
       push_module_metadata_from_cache(call_cache, caller_cache)
-      call_cache.push({ name: parameters[0].name, value: property })
-      call_cache.push({ name: parameters[1].name, value: renderer_value })
+      call_cache.push({ name: parameters[0].name, value: property, })
+      call_cache.push({ name: parameters[1].name, value: renderer_value, })
       eval_expr_with_bindings(
         body,
         bindings,
@@ -3211,7 +3216,7 @@ fn push_object_members_as_bindings(
         if is_invisible_member_name(value_member.name) {
           continue
         }
-        bindings.push({ name: value_member.name, value: value_member.value })
+        bindings.push({ name: value_member.name, value: value_member.value, })
       }
     _ => ()
   }
@@ -4490,7 +4495,7 @@ fn rewrite_at_path(
 fn rewrite_walk(
   value : Value,
   segments : Array[String],
-  idx : Int,
+  idx : Int32,
   callback : Value,
   bindings : Array[Binding],
   env : Array[ValueBinding],
@@ -4855,7 +4860,7 @@ fn rewrite_walk(
 fn rewrite_collection_items(
   value : Value,
   segments : Array[String],
-  idx : Int,
+  idx : Int32,
   callback : Value,
   bindings : Array[Binding],
   env : Array[ValueBinding],
@@ -4990,7 +4995,7 @@ fn rewrite_collection_key(
   value : Value,
   key : String,
   segments : Array[String],
-  idx : Int,
+  idx : Int32,
   callback : Value,
   bindings : Array[Binding],
   env : Array[ValueBinding],
@@ -5022,7 +5027,7 @@ fn rewrite_collection_key(
         } else {
           entry.value
         }
-        next.push({ key: entry.key, value })
+        next.push({ key: entry.key, value, })
       }
       MappingValue(next)
     }
@@ -5046,7 +5051,7 @@ fn rewrite_collection_key(
         } else {
           entry.value
         }
-        next.push({ key: entry.key, value })
+        next.push({ key: entry.key, value, })
       }
       DefaultedMappingValue(raw, next, default_value)
     }
@@ -5070,7 +5075,7 @@ fn rewrite_collection_key(
         } else {
           entry.value
         }
-        next.push({ key: entry.key, value })
+        next.push({ key: entry.key, value, })
       }
       MapValue(next)
     }
@@ -5082,7 +5087,7 @@ fn rewrite_collection_key(
 fn rewrite_dynamic_subscript_any_value(
   value : Value,
   segments : Array[String],
-  idx : Int,
+  idx : Int32,
   callback : Value,
   bindings : Array[Binding],
   env : Array[ValueBinding],
@@ -5131,7 +5136,7 @@ fn rewrite_dynamic_subscript_value(
   value : Value,
   key : String,
   segments : Array[String],
-  idx : Int,
+  idx : Int32,
   callback : Value,
   bindings : Array[Binding],
   env : Array[ValueBinding],

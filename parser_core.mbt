@@ -2,13 +2,13 @@
 priv struct Parser {
   source : String
   tokens : Array[Token]
-  len : Int
-  mut pos : Int
+  len : Int32
+  mut pos : Int32
   // PKL-107: running byte offset into `source`. Maintained incrementally
   // by `bump` / direct `pos` writes so `current_offset` is O(1) instead
   // of summing all preceding token texts on every call (which previously
   // made parser diagnostics-with-positions an O(N) extra cost per emit).
-  mut byte_offset : Int
+  mut byte_offset : Int32
   builder : @cst.GreenNodeBuilder
   diagnostics : Array[Diagnostic]
   unsupported_syntax : Array[UnsupportedSyntax]
@@ -115,7 +115,7 @@ fn is_decl_text(text : String) -> Bool {
 ///|
 fn Parser::peek_non_whitespace_kind(
   self : Parser,
-  start : Int,
+  start : Int32,
 ) -> @cst.SyntaxKind {
   let mut i = start
   while i < self.len &&
@@ -133,7 +133,10 @@ fn Parser::peek_non_whitespace_kind(
 }
 
 ///|
-fn Parser::peek_non_trivia_kind(self : Parser, start : Int) -> @cst.SyntaxKind {
+fn Parser::peek_non_trivia_kind(
+  self : Parser,
+  start : Int32,
+) -> @cst.SyntaxKind {
   let mut i = start
   while i < self.len && is_trivia(self.tokens[i].kind()) {
     i += 1
@@ -184,7 +187,7 @@ fn Parser::at_property_decl(self : Parser) -> Bool {
 }
 
 ///|
-fn Parser::at_property_decl_from(self : Parser, start : Int) -> Bool {
+fn Parser::at_property_decl_from(self : Parser, start : Int32) -> Bool {
   if start >= self.len || self.tokens[start].kind() != identifier() {
     return false
   }
@@ -193,7 +196,7 @@ fn Parser::at_property_decl_from(self : Parser, start : Int) -> Bool {
 }
 
 ///|
-fn Parser::at_module_member_boundary_from(self : Parser, start : Int) -> Bool {
+fn Parser::at_module_member_boundary_from(self : Parser, start : Int32) -> Bool {
   let mut i = start
   while i < self.len && is_trivia(self.tokens[i].kind()) {
     i += 1
@@ -284,7 +287,7 @@ fn Parser::function_literal_at_current(self : Parser) -> Bool {
 ///|
 fn Parser::lambda_arrow_after_parameter_list(
   self : Parser,
-  start : Int,
+  start : Int32,
 ) -> Bool {
   let mut i = start
   while i < self.len && is_trivia(self.tokens[i].kind()) {
@@ -351,16 +354,16 @@ fn Parser::add_error(self : Parser, message : String) -> Unit {
   // bumped by the time `add_error` fires; that's good enough for
   // pointing at the right line, and refinement can come later.
   let start = self.byte_offset
-  self.diagnostics.push({ message, start, end: start })
+  self.diagnostics.push({ message, start, end: start, })
 }
 
 ///|
-fn Parser::current_offset(self : Parser) -> Int {
+fn Parser::current_offset(self : Parser) -> Int32 {
   self.byte_offset
 }
 
 ///|
-fn Parser::source_slice(self : Parser, start : Int, end : Int) -> String {
+fn Parser::source_slice(self : Parser, start : Int32, end : Int32) -> String {
   if end <= start || start < 0 || end > self.source.length() {
     ""
   } else {
@@ -371,8 +374,8 @@ fn Parser::source_slice(self : Parser, start : Int, end : Int) -> String {
 ///|
 fn Parser::record_unsupported_syntax(
   self : Parser,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   kind : String,
 ) -> Unit {
   self.unsupported_syntax.push(UnsupportedSyntax::{
@@ -442,7 +445,10 @@ fn Parser::skip_trivia_and_semicolons(self : Parser) -> Unit {
 /// to `skip_trivia_from`. The binary-expression continuation logic
 /// uses this to decide whether the upcoming operator should re-enter
 /// the chain after a soft separator.
-fn Parser::skip_trivia_and_semicolons_from(self : Parser, start : Int) -> Int {
+fn Parser::skip_trivia_and_semicolons_from(
+  self : Parser,
+  start : Int32,
+) -> Int32 {
   let mut i = start
   while i < self.len {
     match self.tokens[i].kind().raw() {
@@ -499,7 +505,7 @@ fn Parser::parse_annotation(self : Parser) -> Bool {
   } else {
     (AnnotationBodyKind::NoBody, "")
   }
-  self.pending_annotations.push({ class_name, body_kind, body_text })
+  self.pending_annotations.push({ class_name, body_kind, body_text, })
   true
 }
 

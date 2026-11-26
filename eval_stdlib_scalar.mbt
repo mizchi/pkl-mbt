@@ -385,12 +385,17 @@ fn map_entries_to_dynamic_members(
   for entry in entries {
     match entry.key {
       StringValue(name) =>
-        members.push({ name, value: entry.value, source: None, annotations: [] })
+        members.push({
+          name,
+          value: entry.value,
+          source: None,
+          annotations: [],
+        })
       _ =>
         members.push({
           name: "@subscript$map",
           value: ObjectValue([
-            { name: "@key", value: entry.key, source: None, annotations: [] },
+            { name: "@key", value: entry.key, source: None, annotations: [], },
             {
               name: "@value",
               value: entry.value,
@@ -484,6 +489,17 @@ fn dynamic_members_to_typed_value(
 /// ObjectValue receiver. Each arm validates argument count locally;
 /// missing properties surface the module-qualified diagnostic, in
 /// keeping with `api/typed`'s gold wording.
+fn dynamic_element_count(members : Array[ValueMember]) -> Int64 {
+  let mut count = 0L
+  for field in members {
+    if field.name.has_prefix("@element$") {
+      count = count + 1L
+    }
+  }
+  count
+}
+
+///|
 fn eval_typed_method_dispatch(
   receiver_members : Array[ValueMember],
   method_name : String,
@@ -580,6 +596,7 @@ fn eval_typed_method_dispatch(
         return None
       }
       let entries : Array[ValueEntry] = []
+      let element_count = dynamic_element_count(receiver_members)
       let is_module = match find_object_class_tag(receiver_members) {
         Some("Module") => true
         _ => false
@@ -593,8 +610,11 @@ fn eval_typed_method_dispatch(
                   lookup_member(pair_members, "@key"),
                   lookup_member(pair_members, "@value"),
                 ) {
-                (Some(StringValue(_) as key), Some(value)) =>
-                  entries.push({ key, value })
+                // Subscripts that override existing elements are still
+                // elements. Other subscript keys are entries.
+                (Some(IntValue(index)), _) if index >= 0L &&
+                  index < element_count => ()
+                (Some(key), Some(value)) => entries.push({ key, value, })
                 _ => ()
               }
             _ => ()
@@ -608,7 +628,7 @@ fn eval_typed_method_dispatch(
             m.name == "output" ||
             m.value is FunctionValue(_, _, _, _, _)
           )) {
-          entries.push({ key: StringValue(m.name), value: m.value })
+          entries.push({ key: StringValue(m.name), value: m.value, })
         }
       }
       Some(MapValue(entries))
@@ -640,13 +660,7 @@ fn eval_typed_method_dispatch(
       // (`@element$<offset>`). Properties and bracket-entries don't
       // count, matching Apple Pkl's gold (`new Dynamic { name = ... }.length
       // == 0`).
-      let mut count = 0
-      for m in receiver_members {
-        if m.name.has_prefix("@element$") {
-          count = count + 1
-        }
-      }
-      Some(IntValue(count.to_int64()))
+      Some(IntValue(dynamic_element_count(receiver_members)))
     }
     "toList" => {
       if arguments.length() != 0 {
@@ -802,7 +816,7 @@ fn is_datasize_unit_name(name : String) -> Bool {
 /// factor between two units is reconstructed by walking the ladder a
 /// step at a time so the intermediate magnitude never overflows Int32
 /// (a flat `min`-to-ns factor would already need ≥ 6e10).
-fn duration_unit_level(unit : String) -> Int {
+fn duration_unit_level(unit : String) -> Int32 {
   match unit {
     "ns" => 0
     "us" => 1
@@ -818,7 +832,7 @@ fn duration_unit_level(unit : String) -> Int {
 ///|
 /// Integer factor that scales one unit at `level` to the next-finer unit
 /// at `level - 1` (e.g. `min` → `s` is 60, `s` → `ms` is 1000).
-fn duration_step_factor(level : Int) -> Int {
+fn duration_step_factor(level : Int32) -> Int32 {
   match level {
     1 => 1000 // us -> ns
     2 => 1000 // ms -> us
@@ -1432,7 +1446,7 @@ fn regex_find_all(re : @regexp.Regexp, input : String) -> Array[String] {
 }
 
 ///|
-fn regex_capture_group_count(pattern : String) -> Int {
+fn regex_capture_group_count(pattern : String) -> Int32 {
   let mut count = 0
   let mut escaped = false
   let mut in_class = false
@@ -1479,7 +1493,7 @@ fn regex_capture_group_count(pattern : String) -> Int {
 fn regex_match_object(
   re : @regexp.Regexp,
   match_result : @regexp.MatchResult,
-  offset : Int,
+  offset : Int32,
 ) -> Value {
   let groups : Array[Value] = []
   for i = 0; i < re.group_count(); i = i + 1 {
@@ -1493,7 +1507,12 @@ fn regex_match_object(
     Some(view) => regex_match_group_object(view, offset, ListValue(groups))
     None =>
       ObjectValue([
-        { name: "value", value: StringValue(""), source: None, annotations: [] },
+        {
+          name: "value",
+          value: StringValue(""),
+          source: None,
+          annotations: [],
+        },
         {
           name: "start",
           value: IntValue(offset.to_int64()),
@@ -1519,7 +1538,7 @@ fn regex_match_object(
 ///|
 fn regex_match_group_object(
   view : StringView,
-  offset : Int,
+  offset : Int32,
   groups : Value,
 ) -> Value {
   let start = offset + view.start_offset()
@@ -1542,7 +1561,7 @@ fn regex_match_group_object(
       source: None,
       annotations: [],
     },
-    { name: "groups", value: groups, source: None, annotations: [] },
+    { name: "groups", value: groups, source: None, annotations: [], },
   ])
 }
 
@@ -1811,7 +1830,7 @@ fn magnitude_as_value(magnitude : Double) -> Value {
 }
 
 ///|
-fn int_to_string_radix(n : Int64, radix : Int) -> String {
+fn int_to_string_radix(n : Int64, radix : Int32) -> String {
   if n == 0L {
     return "0"
   }
@@ -2140,7 +2159,7 @@ fn eval_int_method(
 /// PKL-150: format `n` as a fixed-point string with exactly
 /// `decimals` digits after the dot. `decimals == 0` omits the dot
 /// entirely. Negative inputs get a leading "-".
-fn format_fixed_decimal(n : Int64, decimals : Int) -> String {
+fn format_fixed_decimal(n : Int64, decimals : Int32) -> String {
   let buf = StringBuilder()
   buf.write_string("\{n}")
   if decimals > 0 {
@@ -2153,7 +2172,7 @@ fn format_fixed_decimal(n : Int64, decimals : Int) -> String {
 }
 
 ///|
-fn pow10_int64(decimals : Int) -> Int64 {
+fn pow10_int64(decimals : Int32) -> Int64 {
   let mut result = 1L
   for _ in 0..<decimals {
     result = result * 10L
@@ -2165,7 +2184,7 @@ fn pow10_int64(decimals : Int) -> Int64 {
 fn write_left_padded_int64(
   buf : StringBuilder,
   value : Int64,
-  width : Int,
+  width : Int32,
 ) -> Unit {
   let raw = value.to_string()
   let mut i = raw.length()
@@ -2191,7 +2210,7 @@ fn negate_float(d : Double) -> Double {
 }
 
 ///|
-fn decimal_digit_at(text : String, index : Int) -> Int {
+fn decimal_digit_at(text : String, index : Int32) -> Int32 {
   text.unsafe_get(index).to_int() - '0'.to_int()
 }
 
@@ -2200,7 +2219,7 @@ fn increment_decimal_string(text : String) -> String {
   if text.length() == 0 {
     return "1"
   }
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   for i in 0..<text.length() {
     digits.push(decimal_digit_at(text, i))
   }
@@ -2243,9 +2262,9 @@ fn split_decimal_text(text : String) -> (String, String) {
 fn format_fixed_decimal_text(
   whole_text : String,
   fraction_text : String,
-  decimals : Int,
+  decimals : Int32,
 ) -> String {
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   for i in 0..<decimals {
     if i < fraction_text.length() {
       digits.push(decimal_digit_at(fraction_text, i))
@@ -2291,7 +2310,7 @@ fn format_fixed_decimal_text(
 ///|
 fn format_fixed_float_slow(
   d : Double,
-  decimals : Int,
+  decimals : Int32,
   negative : Bool,
 ) -> String {
   let scale = @math.pow(10.0, decimals.to_double())
@@ -2317,7 +2336,7 @@ fn format_fixed_float_slow(
 }
 
 ///|
-fn format_fixed_float(d : Double, decimals : Int) -> String {
+fn format_fixed_float(d : Double, decimals : Int32) -> String {
   if d.is_nan() || d.is_inf() {
     return render_float_text(d)
   }

@@ -50,7 +50,7 @@ pub fn render_value_as_xml_fragment(
 fn render_xml_named_element(
   name : String,
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -94,7 +94,7 @@ fn render_xml_named_element(
 fn render_xml_regular_named_element(
   name : String,
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -136,7 +136,7 @@ fn render_xml_regular_named_element(
 ///|
 fn render_xml_element_object(
   members : Array[ValueMember],
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -195,7 +195,7 @@ fn render_xml_element_object(
 ///|
 fn render_xml_comment_object(
   members : Array[ValueMember],
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -212,7 +212,7 @@ fn render_xml_comment_object(
 ///|
 fn render_xml_children(
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -286,7 +286,7 @@ fn render_xml_children(
 ///|
 fn render_xml_member(
   field : ValueMember,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -395,7 +395,7 @@ fn render_xml_member(
 ///|
 fn render_xml_member_to_string(
   field : ValueMember,
-  level : Int,
+  level : Int32,
   indent_text : String,
 ) -> String {
   let buf = StringBuilder()
@@ -406,7 +406,7 @@ fn render_xml_member_to_string(
 ///|
 fn xml_rendered_member_is_inline(
   rendered : String,
-  level : Int,
+  level : Int32,
   indent_text : String,
 ) -> Bool {
   if level == 0 {
@@ -431,7 +431,7 @@ fn xml_strip_leading_newline(rendered : String) -> String {
 }
 
 ///|
-fn xml_indent_string(level : Int, indent_text : String) -> String {
+fn xml_indent_string(level : Int32, indent_text : String) -> String {
   let buf = StringBuilder()
   write_xml_indent(buf, level, indent_text)
   buf.to_string()
@@ -460,7 +460,7 @@ fn xml_member_source_function_name(source : Expr?) -> String? {
 ///|
 fn render_xml_fragment_value(
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -515,7 +515,7 @@ fn render_xml_fragment_value(
 ///|
 fn render_xml_fragment_elements(
   elements : Array[Value],
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -538,7 +538,7 @@ fn render_xml_fragment_elements(
 ///|
 fn render_xml_inline_or_children(
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -966,13 +966,13 @@ fn append_xml_attribute_entries(out : Array[ValueEntry], value : Value) -> Unit 
                   lookup_member(pair_members, "@value"),
                 ) {
                 (Some(key), Some(attr_value)) =>
-                  out.push({ key, value: attr_value })
+                  out.push({ key, value: attr_value, })
                 _ => ()
               }
             _ => ()
           }
         } else {
-          out.push({ key: StringValue(field.name), value: field.value })
+          out.push({ key: StringValue(field.name), value: field.value, })
         }
       }
     _ => ()
@@ -1352,7 +1352,7 @@ fn xml_name_char_is_xml11(c : Char) -> Bool {
 ///|
 fn write_xml_indent(
   buf : StringBuilder,
-  level : Int,
+  level : Int32,
   indent_text : String,
 ) -> Unit {
   for _i = 0; _i < level; _i = _i + 1 {

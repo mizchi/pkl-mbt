@@ -33,7 +33,7 @@ fn usage() -> Unit {
 ///|
 fn fail(message : String) -> Unit {
   println(message)
-  @sys.exit(1)
+  @env.exit(1)
 }
 
 ///|
@@ -111,7 +111,7 @@ fn parse_package_uri(uri : String) -> PackageUri? {
         start=slash,
         end=without_fragment.length(),
       )
-      Some(PackageUri::{ authority, path, fragment })
+      Some(PackageUri::{ authority, path, fragment, })
     }
   }
 }
@@ -966,7 +966,7 @@ fn package_uri_triple_dot_path(from : String, remainder : String) -> String? {
 /// Where the bundled `base.pkl` was read from, so `mpkl stdlib` can say
 /// whether reflection is running with full class mirrors or the
 /// name-only fallback. Empty until the source is first requested.
-let stdlib_source_origin : Ref[String] = { val: "" }
+let stdlib_source_origin : Ref[String] = { val: "", }
 
 ///|
 /// The directory holding this executable, or `None` when argv[0] does
@@ -1163,9 +1163,9 @@ fn glob_name_matches(pattern : String, name : String) -> Bool {
 ///|
 fn glob_name_matches_at(
   pattern : String,
-  pi : Int,
+  pi : Int32,
   name : String,
-  ni : Int,
+  ni : Int32,
 ) -> Bool {
   if pi >= pattern.length() {
     return ni >= name.length()
@@ -1200,10 +1200,10 @@ fn glob_name_matches_at(
 ///|
 fn glob_match_char_class(
   pattern : String,
-  pi : Int,
+  pi : Int32,
   name : String,
-  ni : Int,
-) -> Int? {
+  ni : Int32,
+) -> Int32? {
   if ni >= name.length() {
     return None
   }
@@ -1235,9 +1235,9 @@ fn glob_match_char_class(
 ///|
 fn glob_match_brace(
   pattern : String,
-  pi : Int,
+  pi : Int32,
   name : String,
-  ni : Int,
+  ni : Int32,
 ) -> Bool {
   let mut close = pi + 1
   while close < pattern.length() && pattern[close] != '}' {
@@ -1270,7 +1270,7 @@ fn glob_match_brace(
 }
 
 ///|
-fn glob_literal_at(name : String, start : Int, literal : String) -> Bool {
+fn glob_literal_at(name : String, start : Int32, literal : String) -> Bool {
   if start + literal.length() > name.length() {
     return false
   }
@@ -1308,8 +1308,8 @@ fn globstar_parent_root(prefix : String) -> String? {
 }
 
 ///|
-fn sort_strings(values : Array[String]) -> Array[String] {
-  let out = values[:].to_owned()
+fn sort_strings(values : ArrayView[String]) -> Array[String] {
+  let out = values.to_owned()
   for i = 1; i < out.length(); i = i + 1 {
     let cur = out[i]
     let mut j = i - 1
@@ -1737,7 +1737,7 @@ fn read_resource_from(from : String, uri : String) -> @pkl.SandboxResource? {
         }
         let body = @fs.read_file_to_string(cached_path) catch { _ => "" }
         if body != "" || @fs.path_exists(cached_path) {
-          return Some({ uri, resource_uri: resolved, text: body })
+          return Some({ uri, resource_uri: resolved, text: body, })
         }
       }
       None => ()
@@ -1927,7 +1927,7 @@ fn analyze_canonical_module_uri(resolved : String) -> String {
 /// run so the followup pre-load can walk every URI the user feeds
 /// to `analyze.importGraph(Set(...))` without dragging file-system
 /// access into the library-side intrinsic.
-let analyze_import_graph_seeds : Ref[Array[String]] = { val: [] }
+let analyze_import_graph_seeds : Ref[Array[String]] = { val: [], }
 
 ///|
 fn collect_analyze_import_graph_seeds(from : String, expr : @pkl.Expr) -> Unit {
@@ -2042,7 +2042,7 @@ fn import_glob_scan_from(from : String, pattern : String) -> ImportGlobScan {
       errors[pattern] = import_glob_directory_error(resolved, false)
     }
   }
-  { uris, errors }
+  { uris, errors, }
 }
 
 ///|
@@ -2402,7 +2402,7 @@ fn read_with_module_paths(path : String) -> String {
 }
 
 ///|
-fn find_matching_brace(text : String, open_idx : Int) -> Int? {
+fn find_matching_brace(text : String, open_idx : Int32) -> Int32? {
   let mut depth = 0
   let mut i = open_idx
   while i < text.length() {
@@ -2618,14 +2618,8 @@ async fn load_path(
     return
   }
   loaded[path] = ()
-  // PKL-129: route URI-shaped paths through the HTTP fetch helper.
-  // - `https://` / `http://`: fetched through `mizchi/x/http.get`
-  //   under a `moonbitlang/async` event loop. Native target ships
-  //   the working fetcher; JS / WASM print a diagnostic and exit
-  //   pending WASI support.
-  // - `package://`: resolve through registry metadata, download the
-  //   zipball via `mizchi/x/http`, verify SHA-256, then unpack ZIP
-  //   method 0/8 entries into the CLI package cache.
+  // HTTP(S) imports use core async HTTP on native and JS. Package imports
+  // also verify the downloaded ZIP's SHA-256 before unpacking it.
   let source = if path.has_prefix("https://") || path.has_prefix("http://") {
     match fetch_uri(path) {
       Some(body) => body
@@ -2746,7 +2740,7 @@ fn print_diagnostics_with_source(
 }
 
 ///|
-fn offset_to_line_column(source : String, offset : Int) -> (Int, Int) {
+fn offset_to_line_column(source : String, offset : Int32) -> (Int32, Int32) {
   let mut line = 1
   let mut column = 1
   let mut i = 0
@@ -2875,7 +2869,7 @@ async fn main {
     return
   }
   if args.length() == 2 && (args[1] == "--version" || args[1] == "-v") {
-    println("Pkl 0.32.1 compatible surface (pkl-mbt 0.7.0)")
+    println("Pkl 0.32.1 compatible surface (pkl-mbt 0.7.1)")
     return
   }
   // PKL-080: register the bundled stdlib `base.pkl` source so the
@@ -2913,7 +2907,7 @@ async fn main {
   }
   if args.length() < 3 {
     usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let command = args[1]
   if command == "parse-many" {
@@ -2928,7 +2922,7 @@ async fn main {
     }
     if failed > 0 {
       println("failed \{failed} of \{passed + failed}")
-      @sys.exit(1)
+      @env.exit(1)
     }
     println("ok \{passed}")
     return
@@ -2945,7 +2939,7 @@ async fn main {
     }
     if failed > 0 {
       println("failed \{failed} of \{passed + failed} expected diagnostics")
-      @sys.exit(1)
+      @env.exit(1)
     }
     println("ok \{passed} diagnostics")
     return
@@ -2988,7 +2982,7 @@ async fn main {
     if token == "-f" || token == "--format" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       format = args[i + 1]
       format_explicit = true
@@ -2996,7 +2990,7 @@ async fn main {
     } else if token == "-t" || token == "--target" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       codegen_target = args[i + 1]
       i = i + 2
@@ -3006,14 +3000,14 @@ async fn main {
     } else if token == "--junit-reports" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       junit_reports_dir = Some(args[i + 1])
       i = i + 2
     } else if token == "-p" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let pair = args[i + 1]
       match pair.find("=") {
@@ -3032,21 +3026,21 @@ async fn main {
     } else if token == "--module-path" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       module_paths.push(args[i + 1])
       i = i + 2
     } else if token == "--package-cache" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       package_caches.push(args[i + 1])
       i = i + 2
     } else if token == "--allowed-modules" {
       if i + 1 >= args.length() {
         usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       allowed_modules = split_pipe(args[i + 1])
       i = i + 2
@@ -3073,7 +3067,7 @@ async fn main {
   }
   if positional.length() != 1 {
     usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let path = positional[0]
   // PKL-129: entry-point paths may themselves be URIs. Route them
@@ -3114,7 +3108,7 @@ async fn main {
       let parsed = @pkl.parse_source(source)
       if parsed.diagnostics.length() > 0 {
         print_diagnostics_with_source(parsed.diagnostics, path, source)
-        @sys.exit(1)
+        @env.exit(1)
       }
       // PKL-128d: surface captured annotations so pkldoc / codegen
       // tooling can read them via the CLI. Printed only when at least
@@ -3130,7 +3124,7 @@ async fn main {
         TypeOk(typ) => println(@pkl.render_type(typ))
         TypeError(diagnostics) => {
           print_diagnostics(diagnostics)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     }
@@ -3361,7 +3355,7 @@ async fn main {
         }
         EvalError(diagnostics) => {
           print_diagnostics(diagnostics)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     }
@@ -3394,7 +3388,7 @@ async fn main {
             None => ()
           }
           if facts_summary.failed > 0 || examples_summary.failed > 0 {
-            @sys.exit(1)
+            @env.exit(1)
           }
         }
         EvalError(diagnostics) => {
@@ -3403,7 +3397,7 @@ async fn main {
             None => ()
           }
           print_diagnostics(diagnostics)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     }
@@ -3415,14 +3409,14 @@ async fn main {
       let parsed = @pkl.parse_source(source)
       if parsed.diagnostics.length() > 0 {
         print_diagnostics_with_source(parsed.diagnostics, path, source)
-        @sys.exit(1)
+        @env.exit(1)
       }
       let findings = @pkl.lint_program(parsed.program)
       for finding in findings {
         println("\{path}: \{finding.rule}: \{finding.message}")
       }
       if findings.length() > 0 {
-        @sys.exit(1)
+        @env.exit(1)
       }
       println("ok")
     }
@@ -3440,7 +3434,7 @@ async fn main {
       let parsed = @pkl.parse_source(source)
       if parsed.diagnostics.length() > 0 {
         print_diagnostics_with_source(parsed.diagnostics, path, source)
-        @sys.exit(1)
+        @env.exit(1)
       }
       let generated = @pkl.codegen(parsed.program, @pkl.MoonBit)
       let trimmed = if generated.has_suffix("\n") {
@@ -3463,7 +3457,7 @@ async fn main {
       let parsed = @pkl.parse_source(source)
       if parsed.diagnostics.length() > 0 {
         print_diagnostics(parsed.diagnostics)
-        @sys.exit(1)
+        @env.exit(1)
       }
       let session = @pkl.AnalysisSession::new()
       load_path(session, path, [], Map([], capacity=32))
@@ -3471,13 +3465,13 @@ async fn main {
         EvalOk(value) => println(@pkl.render_value(value))
         EvalError(diagnostics) => {
           print_diagnostics(diagnostics)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     }
     _ => {
       usage()
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -3492,7 +3486,7 @@ priv struct PklTestCase {
 ///|
 priv struct PklTestSummary {
   lines : Array[String]
-  failed : Int
+  failed : Int32
   // PKL-153: structured per-case detail used by the `--junit-reports`
   // emitter. The text-mode renderer (`lines`) is unchanged for callers
   // that don't care about machine-readable output.
@@ -3542,11 +3536,11 @@ fn run_pkl_test(value : @pkl.Value) -> PklTestSummary {
           failed += 1
           let message = "assertion #\{bad_index + 1} of \{total} did not evaluate to true"
           lines.push("FAIL \{name}: \{message}")
-          cases.push({ name, passed: false, failure_message: Some(message) })
+          cases.push({ name, passed: false, failure_message: Some(message), })
         } else {
           passed += 1
           lines.push("PASS \{name} (\{total} assertions)")
-          cases.push({ name, passed: true, failure_message: None })
+          cases.push({ name, passed: true, failure_message: None, })
         }
       }
     Some(_) =>
@@ -3556,7 +3550,7 @@ fn run_pkl_test(value : @pkl.Value) -> PklTestSummary {
     None => ()
   }
   lines.push("\{passed} passed, \{failed} failed")
-  { lines, failed, cases }
+  { lines, failed, cases, }
 }
 
 ///|
@@ -3643,7 +3637,7 @@ fn run_pkl_examples_test(
             _ => 0
           }
           lines.push("PASS examples (\{count} examples)")
-          cases.push({ name: "examples", passed: true, failure_message: None })
+          cases.push({ name: "examples", passed: true, failure_message: None, })
         } else {
           failed = failed + 1
           let message = "diff against \{golden_path}"
@@ -3658,7 +3652,7 @@ fn run_pkl_examples_test(
     }
     None => ()
   }
-  { lines, failed, cases }
+  { lines, failed, cases, }
 }
 
 ///|
@@ -3701,7 +3695,7 @@ fn write_junit_eval_error(
   } else {
     "module failed to evaluate"
   }
-  let case = { name: "eval", passed: false, failure_message: Some(message) }
+  let case = { name: "eval", passed: false, failure_message: Some(message), }
   let xml = render_junit_xml(suite_name, [case])
   let out_path = "\{dir}/\{suite_name}.xml"
   @fs.write_string_to_file(out_path, xml) catch {
@@ -3918,7 +3912,7 @@ fn extract_xml_renderer_options(
 }
 
 ///|
-fn extract_yaml_renderer_options(value : @pkl.Value) -> (Int, Bool, Bool) {
+fn extract_yaml_renderer_options(value : @pkl.Value) -> (Int32, Bool, Bool) {
   let mut indent_width = 2
   let mut is_stream = false
   let mut omit_null_properties = true

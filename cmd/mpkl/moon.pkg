@@ -1,14 +1,16 @@
 import {
   "mizchi/pkl",
-  "mizchi/x/http",
-  "mizchi/zlib",
-  "moonbitlang/async",
-  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+
+#cfg(any(target="native", target="js"))
+import {
+  "mizchi/zlib",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
   "moonbitlang/x/crypto",
-  "moonbitlang/x/fs",
-  "moonbitlang/x/sys",
 }
 
 // `main.mbt` is the native / JS CLI with async file, package, and network IO.
@@ -19,15 +21,14 @@ import {
 pkgtype(kind: "executable")
 
 options(
-  "native-stub": [ "macos_posix_spawn_compat.c" ],
+  "allow-experimental-packages": [ "moonbitlang/core/async/http" ],
   targets: {
     "main.mbt": [ "native", "js" ],
     "args_native.mbt": [ "native" ],
     "args_js.mbt": [ "js" ],
     "main_wbtest.mbt": [ "native", "js" ],
     "stdlib_check.mbt": [ "native", "js" ],
-    "fetch_native.mbt": [ "native" ],
-    "fetch_js.mbt": [ "js" ],
+    "fetch.mbt": [ "native", "js" ],
     "package_download.mbt": [ "native", "js" ],
     "package_download_wbtest.mbt": [ "native" ],
     "package_cache_native.mbt": [ "native", "js" ],

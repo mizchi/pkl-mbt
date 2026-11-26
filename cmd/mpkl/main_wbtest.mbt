@@ -193,5 +193,9 @@ test "an empty PKL_MBT_STDLIB contributes no candidate" {
   for candidate in candidates {
     assert_true(candidate != "")
   }
-  assert_eq(candidates[0].has_prefix("/") || candidates[0] == "third_party/apple-pkl/stdlib/base.pkl", true)
+  assert_eq(
+    candidates[0].has_prefix("/") ||
+    candidates[0] == "third_party/apple-pkl/stdlib/base.pkl",
+    true,
+  )
 }

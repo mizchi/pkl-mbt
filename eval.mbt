@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Value {
   // PKL-150: Pkl's `Int` is i64. We stored it in MoonBit's `Int` (i32)
   // through PKL-149; everything from Unix-ns timestamps to bitwise ops on
@@ -79,7 +80,7 @@ pub(all) enum Value {
     Expr,
     String?,
     Array[ValueBinding],
-    Int
+    Int32,
   )
   // PKL-082: magnitude in the named unit. Mixed-unit arithmetic
   // normalizes to the smaller of the two units (the base unit of each
@@ -99,9 +100,10 @@ pub(all) enum Value {
   // `Bytes.fromBase64("...")`; PCF round-trips through the varargs
   // constructor and JSON / YAML / Properties project the base64 string.
   BytesValue(Bytes)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ValueMember {
   name : String
   value : Value
@@ -116,7 +118,7 @@ pub(all) struct ValueMember {
   // against an evaluator output (which now carries the captured Expr)
   // still match — the user-visible state is the (name, value) pair.
   source : Expr?
-} derive(Debug)
+}
 
 ///|
 impl Eq for ValueMember with fn equal(a, b) {
@@ -139,22 +141,25 @@ fn append_annotations(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ValueEntry {
   key : Value
   value : Value
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum EvalResult {
   EvalOk(Value)
   EvalError(Array[Diagnostic])
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ValueBinding {
   name : String
   value : Value
-} derive(Eq, Debug)
+}
 
 ///|
 fn deferred_error_value(message : String) -> Value {
@@ -195,12 +200,13 @@ priv struct EvalTypeAliasBinding {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ClassExport {
   name : String
   parent_name : String?
   properties : Array[ClassProperty]
   methods : Array[FunctionDecl]
-} derive(Eq, Debug)
+}
 
 ///|
 fn operator_name(op : BinaryOp) -> String {
@@ -821,7 +827,7 @@ fn eval_untagged_object_matches_class_shape(
 }
 
 ///|
-fn function_arity_from_type_name(type_name : String) -> Int? {
+fn function_arity_from_type_name(type_name : String) -> Int32? {
   if !type_name.has_prefix("Function") {
     return None
   }
@@ -845,7 +851,7 @@ fn eval_value_satisfies_constraint(type_name : String, value : Value) -> Bool {
 }
 
 ///|
-fn parse_nonnegative_int(text : String) -> Int? {
+fn parse_nonnegative_int(text : String) -> Int32? {
   if text == "" {
     return None
   }

@@ -4,8 +4,8 @@ priv struct OpenDelimiter {
 }
 
 ///|
-fn parser_validation_diag(message : String, offset : Int) -> Diagnostic {
-  { message, start: offset, end: offset }
+fn parser_validation_diag(message : String, offset : Int32) -> Diagnostic {
+  { message, start: offset, end: offset, }
 }
 
 ///|
@@ -27,7 +27,7 @@ fn closes_delimiter(open : @cst.SyntaxKind, close : @cst.SyntaxKind) -> Bool {
 }
 
 ///|
-fn string_hash_count(text : String) -> Int {
+fn string_hash_count(text : String) -> Int32 {
   let mut count = 0
   while count < text.length() && text[count].to_int().unsafe_to_char() == '#' {
     count += 1
@@ -38,8 +38,8 @@ fn string_hash_count(text : String) -> Int {
 ///|
 fn string_has_raw_suffix(
   text : String,
-  hash_count : Int,
-  quote_count : Int,
+  hash_count : Int32,
+  quote_count : Int32,
 ) -> Bool {
   let suffix_len = hash_count + quote_count
   if text.length() < suffix_len {
@@ -62,9 +62,9 @@ fn string_has_raw_suffix(
 ///|
 fn validate_string_escape(
   text : String,
-  start : Int,
-  end : Int,
-  base_offset : Int,
+  start : Int32,
+  end : Int32,
+  base_offset : Int32,
   allow_line_continuation : Bool,
   diagnostics : Array[Diagnostic],
 ) -> Unit {
@@ -154,9 +154,9 @@ fn validate_string_escape(
 ///|
 fn validate_multiline_indent(
   text : String,
-  content_start : Int,
-  close_start : Int,
-  base_offset : Int,
+  content_start : Int32,
+  close_start : Int32,
+  base_offset : Int32,
   diagnostics : Array[Diagnostic],
 ) -> Unit {
   let mut closing_line_start = close_start
@@ -219,7 +219,7 @@ fn validate_multiline_indent(
 ///|
 fn validate_string_token(
   text : String,
-  offset : Int,
+  offset : Int32,
   diagnostics : Array[Diagnostic],
 ) -> Unit {
   let hashes = string_hash_count(text)
@@ -272,7 +272,7 @@ fn invalid_numeric_separator(text : String) -> Bool {
 }
 
 ///|
-fn next_significant_token(tokens : Array[Token], start : Int) -> Token? {
+fn next_significant_token(tokens : Array[Token], start : Int32) -> Token? {
   for i = start; i < tokens.length(); i = i + 1 {
     if !is_trivia(tokens[i].kind()) {
       return Some(tokens[i])
@@ -312,8 +312,8 @@ fn value_start_kind(kind : @cst.SyntaxKind) -> Bool {
 ///|
 fn type_default_marker_counts(
   tokens : Array[Token],
-  marker_index : Int,
-) -> (Int, Int) {
+  marker_index : Int32,
+) -> (Int32, Int32) {
   let mut start = marker_index
   while start > 0 {
     start -= 1
@@ -367,8 +367,8 @@ fn type_default_marker_counts(
 ///|
 fn doc_comment_error(
   tokens : Array[Token],
-  token_index : Int,
-  offset : Int,
+  token_index : Int32,
+  offset : Int32,
   previous_significant : Token?,
   saw_line_separator : Bool,
 ) -> Diagnostic? {
@@ -436,7 +436,7 @@ fn allows_top_level_identifier_sequence(first : String) -> Bool {
 }
 
 ///|
-fn brace_follows_new_type(tokens : Array[Token], brace_index : Int) -> Bool {
+fn brace_follows_new_type(tokens : Array[Token], brace_index : Int32) -> Bool {
   let mut i = brace_index
   while i > 0 {
     i -= 1

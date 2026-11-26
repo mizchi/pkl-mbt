@@ -1,9 +1,9 @@
 # Release TODO
 
-Current version: `0.7.0` (see `moon.mod`).
-Current coverage against Apple Pkl 0.32.1: 416 / 416 PCF gold-match (100.0%).
-Last verified with `pkf run coverage` / `scripts/coverage-by-category.sh` on 2026-08-30.
-Tracking issue: [#32 Apple Pkl 0.32.1 compatibility gaps](https://github.com/mizchi/pkl-mbt/issues/32).
+Current version: `0.7.1` (see `moon.mod`).
+Current coverage against Apple Pkl 0.33.1: 426 / 476 PCF gold-match (89.5%).
+Last measured with `scripts/coverage-by-category.sh` on 2026-11-27, using a 10-second timeout per fixture. [Tracking issue #45](https://github.com/mizchi/pkl-mbt/issues/45)
+Previous baseline: 416 / 416 on Apple Pkl 0.32.1. [#32 Apple Pkl 0.32.1 compatibility gaps](https://github.com/mizchi/pkl-mbt/issues/32)
 
 ## 0.2.0 landing notes
 
@@ -65,9 +65,11 @@ For this release pass, Resource / Glob, Numeric / Bytes, nullable basics, and th
 
 ## Current DIFF Snapshot
 
-Measured from the release binary against Apple Pkl 0.32.1 LanguageSnippetTests gold files.
+With the same fixture environment and timeout, the initial 0.33.1 sweep matched 406 outputs and the updated native release binary matched 426. All 20 changed outcomes were improvements. The 50 remaining differences include 13 in `api` and 12 in `types`. Five evaluations exceeded 10 seconds and two crashed within that limit. [Runtime termination issue #38](https://github.com/mizchi/pkl-mbt/issues/38)
 
-Remaining with-gold DIFFs: none. `pkf run coverage` reports 416 PASS / 0 DIFF.
+- The curated smoke passes `api/propertiesRenderer4` and stops at `api/reflect1` on the module-type and self-type assertions.
+- The parser suite stops after rejecting five of the 984 inputs it attempts to parse as valid.
+- The stdlib probe resolves 329 / 345 public symbols. The unresolved symbols are in `pkl:net`, `pkl:ref`, `pkl:reflect`, and `pkl:syntax`.
 
 ## RenderDirective parity (deferred)
 
@@ -309,7 +311,7 @@ Main dependencies:
 
 ## Suggested Release Path
 
-1. Keep GitHub issues and release docs aligned with the current Apple Pkl 0.32.1 `416 / 416` baseline; stale issue bodies should not be used as the source of truth over this file.
-2. Preserve the full with-gold baseline while working on NOGOLD diagnostic contracts and remaining open issues.
+1. Restore the curated release checks and track the remaining Apple Pkl 0.33.1 differences.
+2. Preserve the reference matches while working on NOGOLD diagnostic contracts and remaining open issues.
 3. Done: treat `api/list` / `api/listing` / `api/mapping` / `api/set` / `api/string` as the next low-risk user-facing API cluster.
 4. Done: `api/reflectedDeclaration`, `api/mathModule`, and `internal/polymorphicCallSite` are in the gold-matching surface; `internal/polymorphicCallSite` is now an explicit release-smoke fixture.

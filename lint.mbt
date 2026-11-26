@@ -5,10 +5,11 @@
 /// useful once PKL-107 propagates byte offsets into the AST; until
 /// then the CLI prints `path: rule: message` and the byte offsets
 /// stay at -1.
+#derive(Eq, Debug)
 pub(all) struct LintFinding {
   rule : String
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
 /// Entry point: walk `program` once per rule and accumulate findings
@@ -374,7 +375,7 @@ fn type_name_references(type_name : String, name : String) -> Bool {
 }
 
 ///|
-fn is_identifier_byte(b : Int) -> Bool {
+fn is_identifier_byte(b : Int32) -> Bool {
   let c = b.unsafe_to_char()
   (c >= 'a' && c <= 'z') ||
   (c >= 'A' && c <= 'Z') ||

@@ -15,15 +15,15 @@ Pass a file path to load it from the current working directory. Relative
 loaded recursively:
 
 ```bash
-moon runwasm mizchi/pkl/cmd/mpkl -- check config.pkl
-moon runwasm mizchi/pkl/cmd/mpkl -- eval --format json config.pkl
+moonx mizchi/pkl/cmd/mpkl check config.pkl
+moonx mizchi/pkl/cmd/mpkl eval --format json config.pkl
 ```
 
 `package://` dependencies are resolved from a pre-extracted mpkl package
 cache. Pass a cache explicitly when it is not in the default location:
 
 ```bash
-moon runwasm mizchi/pkl/cmd/mpkl -- eval --format json \
+moonx mizchi/pkl/cmd/mpkl eval --format json \
   --package-cache .pkl-packages Taskfile.pkl
 ```
 
@@ -35,7 +35,7 @@ moon runwasm mizchi/pkl/cmd/mpkl -- eval --format json \
 For a small self-contained module, pass the complete text with `--source`:
 
 ```bash
-moon runwasm mizchi/pkl/cmd/mpkl -- eval --format json --source 'answer = 6 * 7'
+moonx mizchi/pkl/cmd/mpkl eval --format json --source 'answer = 6 * 7'
 ```
 
 Use one of these commands:
@@ -64,8 +64,8 @@ read = ["config"]
 ```
 
 ```bash
-moon runwasm --experimental-policy moonrun-policy.toml \
-  mizchi/pkl/cmd/mpkl -- eval config/main.pkl
+moonx --experimental-policy moonrun-policy.toml \
+  mizchi/pkl/cmd/mpkl eval config/main.pkl
 ```
 
 File mode resolves `package://` and `projectpackage://` URIs only from an

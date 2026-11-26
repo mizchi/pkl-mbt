@@ -431,24 +431,24 @@ priv enum ConstraintStringLengthOp {
 
 ///|
 priv enum ConstraintStringPredicate {
-  StringLengthIsBetween(Int, Int)
+  StringLengthIsBetween(Int32, Int32)
   StringLengthIsPositive
   StringLengthIsOdd
-  StringLengthIsGreaterThan(Int)
-  StringLengthIsLessThan(Int)
-  StringLengthCompare(ConstraintStringLengthOp, Int)
+  StringLengthIsGreaterThan(Int32)
+  StringLengthIsLessThan(Int32)
+  StringLengthCompare(ConstraintStringLengthOp, Int32)
   StringMatchesRegex(String)
   StringEqualsCapitalize
   StringIsEmpty
   StringStartsWith(String)
   StringEndsWith(String)
   StringContains(String)
-  NotStringLengthIsBetween(Int, Int)
+  NotStringLengthIsBetween(Int32, Int32)
   NotStringLengthIsPositive
   NotStringLengthIsOdd
-  NotStringLengthIsGreaterThan(Int)
-  NotStringLengthIsLessThan(Int)
-  NotStringLengthCompare(ConstraintStringLengthOp, Int)
+  NotStringLengthIsGreaterThan(Int32)
+  NotStringLengthIsLessThan(Int32)
+  NotStringLengthCompare(ConstraintStringLengthOp, Int32)
   NotStringMatchesRegex(String)
   NotStringEqualsCapitalize
   NotStringIsEmpty
@@ -819,8 +819,8 @@ fn pkl_string_constraint_name(predicate : ConstraintStringPredicate) -> String {
 ///|
 fn pkl_string_length_op_accepts(
   op : ConstraintStringLengthOp,
-  length : Int,
-  threshold : Int,
+  length : Int32,
+  threshold : Int32,
 ) -> Bool {
   match op {
     StringLengthGreaterThan => length > threshold

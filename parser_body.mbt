@@ -55,7 +55,7 @@ fn Parser::parse_listing_body(self : Parser) -> Expr {
     } else if self.at_local_function_decl() {
       match self.parse_local_function_binding_expr() {
         Some((name, value)) =>
-          items.push({ kind: LocalBindingItem, name, type_name: None, value })
+          items.push({ kind: LocalBindingItem, name, type_name: None, value, })
         None => ()
       }
     } else if self.at(local_kw()) {
@@ -303,10 +303,11 @@ fn mark_lazy_collection_annotation_opt(type_name : String?) -> String? {
 }
 
 ///|
+#derive(Eq)
 priv enum ListingBodyItemKind {
   ElementItem
   LocalBindingItem
-} derive(Eq)
+}
 
 ///|
 priv struct ListingBodyItem {
@@ -401,7 +402,7 @@ fn Parser::parse_mapping_body(self : Parser) -> Expr {
       // `WhenSpread(ConditionalExpr(cond, then_mapping, else_mapping))`;
       // `value` is `NullLiteral` (never consulted — the evaluator spreads
       // the selected branch's entries before reading any value).
-      entries.push({ key: self.parse_mapping_when(), value: NullLiteral })
+      entries.push({ key: self.parse_mapping_when(), value: NullLiteral, })
     } else if self.at(for_kw()) {
       match self.parse_for_header() {
         Some((var1, var2, source, var1_type, var2_type)) => {
@@ -435,7 +436,7 @@ fn Parser::parse_mapping_body(self : Parser) -> Expr {
       // the mapping evaluator's existing spread-flatten path picks
       // it up.
       let payload = self.parse_spread_payload()
-      entries.push({ key: WhenSpread(payload), value: NullLiteral })
+      entries.push({ key: WhenSpread(payload), value: NullLiteral, })
     } else if self.at(lbracket()) {
       match self.parse_mapping_entry() {
         Some(entry) => entries.push(entry)
@@ -568,7 +569,7 @@ fn Parser::parse_mapping_entry(self : Parser) -> MappingEntry? {
     self.parse_empty_unsupported_expr()
   }
   self.builder.finish_node()
-  Some({ key, value })
+  Some({ key, value, })
 }
 
 ///|
@@ -889,7 +890,10 @@ fn Parser::function_amend_signature_at_current(self : Parser) -> Bool {
 }
 
 ///|
-fn Parser::function_amend_signature_at_from(self : Parser, start : Int) -> Bool {
+fn Parser::function_amend_signature_at_from(
+  self : Parser,
+  start : Int32,
+) -> Bool {
   let mut i = self.skip_trivia_from(start)
   if i >= self.len || self.tokens[i].kind() != identifier() {
     return false
@@ -916,7 +920,7 @@ fn Parser::function_amend_signature_at_from(self : Parser, start : Int) -> Bool 
 }
 
 ///|
-fn Parser::skip_function_amend_type_from(self : Parser, start : Int) -> Int {
+fn Parser::skip_function_amend_type_from(self : Parser, start : Int32) -> Int32 {
   let mut i = self.skip_trivia_from(start)
   let mut parens = 0
   let mut brackets = 0
@@ -980,7 +984,7 @@ fn Parser::parse_function_amend_parameter(self : Parser) -> FunctionParameter? {
   } else {
     None
   }
-  Some({ name, type_name })
+  Some({ name, type_name, })
 }
 
 ///|
@@ -1019,11 +1023,12 @@ fn Parser::parse_function_amend_signature_member(
 /// object-body member. `local` and `hidden` were collapsed into a single
 /// boolean before; splitting them lets external `.X` access keep `hidden`
 /// reachable while rejecting `local`.
+#derive(Eq)
 priv enum MemberVisibility {
   VisibleMember
   HiddenMember
   LocalMember
-} derive(Eq)
+}
 
 ///|
 /// Consume any leading `hidden` / `local` visibility modifiers on the next
@@ -1490,6 +1495,6 @@ fn Parser::parse_object_member(self : Parser) -> ObjectMember? {
   if name == "" {
     None
   } else {
-    Some({ name, type_name, value, annotations })
+    Some({ name, type_name, value, annotations, })
   }
 }

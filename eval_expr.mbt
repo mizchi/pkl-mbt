@@ -255,8 +255,8 @@ fn push_collection_binding(
   name : String,
   value : Value,
 ) -> Unit {
-  env.push({ name, value })
-  cache.push({ name, value })
+  env.push({ name, value, })
+  cache.push({ name, value, })
 }
 
 ///|
@@ -301,7 +301,7 @@ fn module_snapshot_member_error(
 ///|
 fn push_module_snapshot_member(
   members : Array[ValueMember],
-  slots : Map[String, Int],
+  slots : Map[String, Int32],
   name : String,
   value : Value,
   index : ModuleBindingIndex,
@@ -321,10 +321,11 @@ fn push_module_snapshot_member(
   // module size, once per object body.
   let bare = strip_member_visibility_prefix(name)
   match slots.get(bare) {
-    Some(slot) => members[slot] = { name, value, source: None, annotations: [] }
+    Some(slot) =>
+      members[slot] = { name, value, source: None, annotations: [], }
     None => {
       slots[bare] = members.length()
-      members.push({ name, value, source: None, annotations: [] })
+      members.push({ name, value, source: None, annotations: [], })
     }
   }
   match module_snapshot_member_error(name, index, const_context) {
@@ -406,9 +407,9 @@ let module_binding_index_cache : Ref[Array[ModuleBindingIndexEntry]] = {
 ///|
 priv struct ModuleBindingIndexEntry {
   bindings : Array[Binding]
-  bindings_length : Int
+  bindings_length : Int32
   super_members : Array[ValueMember]?
-  super_length : Int
+  super_length : Int32
   index : ModuleBindingIndex
 }
 
@@ -426,13 +427,11 @@ fn module_binding_index(
     if physical_equal(entry.bindings, bindings) &&
       entry.bindings_length == bindings_length &&
       entry.super_length == super_length &&
-      (
-        match (entry.super_members, super_members) {
-          (Some(cached), Some(current)) => physical_equal(cached, current)
-          (None, None) => true
-          _ => false
-        }
-      ) {
+      (match (entry.super_members, super_members) {
+        (Some(cached), Some(current)) => physical_equal(cached, current)
+        (None, None) => true
+        _ => false
+      }) {
       return entry.index
     }
   }
@@ -489,7 +488,7 @@ fn build_module_binding_index(
       }
     None => ()
   }
-  { hidden_bare, by_name, parent_hidden_bare, parent_local_bare }
+  { hidden_bare, by_name, parent_hidden_bare, parent_local_bare, }
 }
 
 ///|
@@ -535,8 +534,7 @@ fn module_object_value_from_scope(
   }
   for entry in module_snapshot_cache.val {
     if module_snapshot_entry_matches(
-        entry, bindings, env, class_env, cache, declarations, stack_top,
-        const_context,
+        entry, bindings, env, class_env, cache, declarations, stack_top, const_context,
       ) {
       // Hand out a fresh array: callers of this function store the
       // snapshot as a runtime value, and member arrays are appended to in
@@ -676,7 +674,7 @@ fn module_object_value_from_scope(
   })
   // Seed from whatever the two metadata pushes above already placed, so
   // the map answers exactly what the scan it replaces would have found.
-  let member_slots : Map[String, Int] = Map(
+  let member_slots : Map[String, Int32] = Map(
     [],
     capacity=cache.length() + env.length() + 2,
   )
@@ -773,15 +771,15 @@ fn module_object_value_from_scope(
 /// is what makes the identity comparison meaningful.
 priv struct ModuleSnapshotEntry {
   bindings : Array[Binding]
-  bindings_length : Int
+  bindings_length : Int32
   env : Array[ValueBinding]
-  env_length : Int
+  env_length : Int32
   class_env : Array[ClassBinding]
-  class_env_length : Int
+  class_env_length : Int32
   cache : Array[ValueBinding]
-  cache_length : Int
+  cache_length : Int32
   declarations : Array[Declaration]
-  declarations_length : Int
+  declarations_length : Int32
   stack_top : String?
   const_context : Bool
   members : Array[ValueMember]
@@ -792,7 +790,7 @@ priv struct ModuleSnapshotEntry {
 /// class-default layer, and the scopes it reads are usually the same
 /// arrays. Memoizing it is what stops the remaining per-body cost from
 /// scaling with module size.
-let module_snapshot_cache : Ref[Array[ModuleSnapshotEntry]] = { val: [] }
+let module_snapshot_cache : Ref[Array[ModuleSnapshotEntry]] = { val: [], }
 
 ///|
 fn module_snapshot_entry_matches(
@@ -822,7 +820,7 @@ fn module_snapshot_entry_matches(
 ///|
 fn adjust_deferred_listing_error_message(
   message : String,
-  upper : Int,
+  upper : Int32,
 ) -> String {
   match message.find(" is out of range") {
     Some(idx) if message.has_prefix("Element index `") =>
@@ -1450,7 +1448,7 @@ fn object_literal_to_mapping_literal(expr : Expr) -> Expr? {
           match object_member.value {
             CallExpr(Identifier("@__index_entry"), args) =>
               if args.length() == 2 {
-                entries.push({ key: args[0], value: args[1] })
+                entries.push({ key: args[0], value: args[1], })
               } else {
                 return None
               }
@@ -1537,9 +1535,9 @@ fn eval_collection_body_expr(
             default_for_key_raw,
           )
           let local_env = copy_value_bindings(env)
-          local_env.push({ name: "super", value: default_for_key })
+          local_env.push({ name: "super", value: default_for_key, })
           let local_cache = copy_value_bindings(cache)
-          local_cache.push({ name: "super", value: default_for_key })
+          local_cache.push({ name: "super", value: default_for_key, })
           let raw = ObjectValue(
             eval_object_members(
               members, bindings, local_env, class_env, local_cache, stack, declarations,
@@ -1813,7 +1811,11 @@ fn first_deferred_error_message(value : Value) -> String? {
 }
 
 ///|
-fn first_rendered_deferred_error_message(value : Value) -> String? {
+fn first_rendered_deferred_error_message(
+  value : Value,
+  force_thunks~ : Bool = false,
+) -> String? {
+  let value = if force_thunks { force_eval_thunk(value) } else { value }
   match value {
     // A pending property thunk has not failed yet. Error discovery belongs
     // to the consumer that selects and forces it (member access, renderer,
@@ -1837,7 +1839,8 @@ fn first_rendered_deferred_error_message(value : Value) -> String? {
       }
       for field in members {
         if !is_invisible_member_name(field.name) {
-          match first_rendered_deferred_error_message(field.value) {
+          match
+            first_rendered_deferred_error_message(field.value, force_thunks~) {
             Some(message) => return Some(message)
             None => ()
           }
@@ -1848,7 +1851,7 @@ fn first_rendered_deferred_error_message(value : Value) -> String? {
     }
     ListingValue(elements) | ListValue(elements) | SetValue(elements) =>
       for element in elements {
-        match first_rendered_deferred_error_message(element) {
+        match first_rendered_deferred_error_message(element, force_thunks~) {
           Some(message) => return Some(message)
           None => ()
         }
@@ -1857,13 +1860,13 @@ fn first_rendered_deferred_error_message(value : Value) -> String? {
       }
     DefaultedListingValue(raw, elements, _) => {
       for element in raw {
-        match first_rendered_deferred_error_message(element) {
+        match first_rendered_deferred_error_message(element, force_thunks~) {
           Some(message) => return Some(message)
           None => ()
         }
       }
       for element in elements {
-        match first_rendered_deferred_error_message(element) {
+        match first_rendered_deferred_error_message(element, force_thunks~) {
           Some(message) => return Some(message)
           None => ()
         }
@@ -1872,16 +1875,20 @@ fn first_rendered_deferred_error_message(value : Value) -> String? {
       }
     }
     MappingValue(entries) | MapValue(entries) =>
-      first_rendered_deferred_error_message_in_entries(entries)
+      first_rendered_deferred_error_message_in_entries(entries, force_thunks)
     DefaultedMappingValue(raw, entries, _) =>
-      match first_rendered_deferred_error_message_in_entries(raw) {
+      match
+        first_rendered_deferred_error_message_in_entries(raw, force_thunks) {
         Some(message) => Some(message)
-        None => first_rendered_deferred_error_message_in_entries(entries)
+        None =>
+          first_rendered_deferred_error_message_in_entries(
+            entries, force_thunks,
+          )
       }
     PairValue(first, second) =>
-      match first_rendered_deferred_error_message(first) {
+      match first_rendered_deferred_error_message(first, force_thunks~) {
         Some(message) => Some(message)
-        None => first_rendered_deferred_error_message(second)
+        None => first_rendered_deferred_error_message(second, force_thunks~)
       }
     _ => deferred_error_message(value)
   }
@@ -1890,13 +1897,14 @@ fn first_rendered_deferred_error_message(value : Value) -> String? {
 ///|
 fn first_rendered_deferred_error_message_in_entries(
   entries : Array[ValueEntry],
+  force_thunks : Bool,
 ) -> String? {
   for entry in entries {
-    match first_rendered_deferred_error_message(entry.key) {
+    match first_rendered_deferred_error_message(entry.key, force_thunks~) {
       Some(message) => return Some(message)
       None => ()
     }
-    match first_rendered_deferred_error_message(entry.value) {
+    match first_rendered_deferred_error_message(entry.value, force_thunks~) {
       Some(message) => return Some(message)
       None => ()
     }
@@ -2355,7 +2363,7 @@ fn append_mapping_spread_value(
               ) {
               (Some(key), Some(value)) =>
                 if !append_mapping_spread_entry(
-                    { key, value },
+                    { key, value, },
                     raw_values,
                     values,
                     diagnostics,
@@ -2797,7 +2805,7 @@ fn type_annotation_has_top_level_dot(type_name : String) -> Bool {
 fn type_annotation_collection_branch_count(
   type_name : String,
   declarations : Array[Declaration],
-) -> Int {
+) -> Int32 {
   let aliases = eval_type_alias_bindings(declarations)
   let resolved = eval_resolved_type_alias(
     strip_lazy_collection_annotation_marker(type_name),
@@ -3049,7 +3057,7 @@ fn as_cast_compact_listing_text(elements : Array[Value]) -> String {
 }
 
 ///|
-fn as_cast_rejected_value_inline(value : Value) -> String {
+fn as_cast_rejected_value_inline(value : Value, actual_type : String) -> String {
   match value {
     ObjectValue(members) =>
       match reflect_kind(members) {
@@ -3062,7 +3070,7 @@ fn as_cast_rejected_value_inline(value : Value) -> String {
                 _ => render_pcf_value_inline(value)
               }
           }
-        _ => render_pcf_value_inline(value)
+        _ => render_pcf_value_inline(value, class_label=actual_type)
       }
     ListingValue(elements) | DefaultedListingValue(_, elements, _) =>
       as_cast_compact_listing_text(elements)
@@ -3095,13 +3103,14 @@ fn render_unknown_listing_for_diag(elements : Array[Value]) -> String {
 fn as_cast_rejected_value_for_type_inline(
   display_type : String,
   value : Value,
+  actual_type : String,
 ) -> String {
   let expected_head = type_annotation_collection_head(display_type, [])
   match (expected_head, value) {
     (Some("Mapping"), ListingValue(elements))
     | (Some("Mapping"), DefaultedListingValue(_, elements, _)) =>
       render_unknown_listing_for_diag(elements)
-    _ => as_cast_rejected_value_inline(value)
+    _ => as_cast_rejected_value_inline(value, actual_type)
   }
 }
 
@@ -3116,7 +3125,8 @@ fn as_cast_type_mismatch_message(
   if value is NullValue {
     "Expected value of type `\{diag_name}`, but got `null`."
   } else {
-    "Expected value of type `\{diag_name}`, but got type `\{as_cast_actual_type_label(value, class_env, cache)}`. Value: \{as_cast_rejected_value_for_type_inline(display_type, value)}"
+    let actual_type = as_cast_actual_type_label(value, class_env, cache)
+    "Expected value of type `\{diag_name}`, but got type `\{actual_type}`. Value: \{as_cast_rejected_value_for_type_inline(display_type, value, actual_type)}"
   }
 }
 
@@ -4474,7 +4484,7 @@ fn eval_expr_with_bindings(
           let label = if is_stdlib_class_name(type_name) {
             type_name
           } else if when_seen {
-            "new \{type_name} {}"
+            "new \{renderer_qualified_user_name(type_name, cache)} {}"
           } else {
             let module_name = match lookup_value(cache, "@__module_name") {
               Some(StringValue(s)) => s
@@ -4521,7 +4531,7 @@ fn eval_expr_with_bindings(
       // the amend target; the TypedObjectLiteral handler needs its own
       // entry against the class's defaults.
       let body_cache = copy_value_bindings(cache)
-      body_cache.push({ name: "super", value: ObjectValue(class_defaults) })
+      body_cache.push({ name: "super", value: ObjectValue(class_defaults), })
       // PKL-148bh: stash the type currently being constructed so a
       // bare `getClass()` inside the body resolves to this class's
       // reflect mirror (basic/newInAmendingModuleMethod).
@@ -4803,7 +4813,7 @@ fn eval_expr_with_bindings(
                 source_expr,
                 body_members,
                 var1_type,
-                var2_type
+                var2_type,
               ) =>
                 eval_for_generator(
                   var1,
@@ -4956,7 +4966,7 @@ fn eval_expr_with_bindings(
                 source_expr,
                 body_members,
                 var1_type,
-                var2_type
+                var2_type,
               ) =>
                 eval_for_generator(
                   var1,
@@ -5080,8 +5090,8 @@ fn eval_expr_with_bindings(
                         duplicate_emitted = true
                       }
                     } else {
-                      raw_values.push({ key: k, value: raw_v })
-                      values.push({ key: k, value: v })
+                      raw_values.push({ key: k, value: raw_v, })
+                      values.push({ key: k, value: v, })
                     }
                   }
                   None =>
@@ -5122,8 +5132,8 @@ fn eval_expr_with_bindings(
                           duplicate_emitted = true
                         }
                       } else {
-                        raw_values.push({ key: k, value: deferred })
-                        values.push({ key: k, value: deferred })
+                        raw_values.push({ key: k, value: deferred, })
+                        values.push({ key: k, value: deferred, })
                       }
                     }
                 }
@@ -5260,7 +5270,7 @@ fn eval_expr_with_bindings(
         // bindings are pushed before inner-body fields) to the tail of
         // the lookup list so the reverse-walk picks it instead of the
         // shadow.
-        let mut module_idx : Int = -1
+        let mut module_idx : Int32 = -1
         for i in 0..<bindings.length() {
           if bindings[i].name == member_name {
             module_idx = i
@@ -6137,7 +6147,7 @@ fn eval_expr_with_bindings(
           // Apple Pkl's amend-chain semantics in `objects/super1` and
           // friends.
           let amend_cache = copy_value_bindings(cache)
-          amend_cache.push({ name: "super", value: ObjectValue(base_members) })
+          amend_cache.push({ name: "super", value: ObjectValue(base_members), })
           // PKL-148bh: bind `this` to the pre-amend base inside the
           // amend body so an inline lambda body like
           // `y = (() -> this.x).apply() + 1` reaches the enclosing
@@ -6145,7 +6155,7 @@ fn eval_expr_with_bindings(
           // re-binds `this` at every nested amend / new layer; the
           // base-members snapshot is a reasonable approximation for
           // properties that don't require the not-yet-merged overrides.
-          amend_cache.push({ name: "this", value: ObjectValue(base_members) })
+          amend_cache.push({ name: "this", value: ObjectValue(base_members), })
           // Dynamic objects that contain only bracket entries behave like a
           // Mapping for predicate members and generator-scoped predicate
           // members. Route that shape through the Mapping amend path so
@@ -6954,13 +6964,13 @@ fn eval_expr_with_bindings(
                 let mut replaced = false
                 for j = 0; j < entries.length(); j = j + 1 {
                   if entries[j].key == k {
-                    entries[j] = { key: k, value: v }
+                    entries[j] = { key: k, value: v, }
                     replaced = true
                     break
                   }
                 }
                 if !replaced {
-                  entries.push({ key: k, value: v })
+                  entries.push({ key: k, value: v, })
                 }
               }
               _ => ok = false
@@ -8480,7 +8490,7 @@ fn eval_expr_with_bindings(
                         for b in env {
                           pred_env.push(b)
                         }
-                        pred_env.push({ name: "this", value })
+                        pred_env.push({ name: "this", value, })
                         let rewritten = rewrite_implicit_this_in_expr(
                           pred_expr, bindings, pred_env, cache,
                         )
@@ -8616,8 +8626,14 @@ fn eval_expr_with_bindings(
                   let right_type = qualify_value_type_name(
                     right_val, class_env, module_name,
                   )
-                  let left_render = render_pcf_value_inline(left_val)
-                  let right_render = render_pcf_value_inline(right_val)
+                  let left_render = render_pcf_value_inline(
+                    left_val,
+                    class_label=left_type,
+                  )
+                  let right_render = render_pcf_value_inline(
+                    right_val,
+                    class_label=right_type,
+                  )
                   diagnostics.push(
                     diag(
                       "Operator `|>` is not defined for operand types `\{left_type}` and `\{right_type}`. Left operand : \{left_render} Right operand: \{right_render}",
@@ -9350,6 +9366,11 @@ fn dispatch_value_to_string(
         Some(StringValue(_)) => return object_to_string_value(members)
         _ => ()
       }
+      let class_label = qualify_value_type_name(
+        value,
+        class_env,
+        module_name_from_cache(cache),
+      )
       match find_object_class_tag(members) {
         Some(class_name) =>
           if class_name != "Dynamic" &&
@@ -9380,9 +9401,9 @@ fn dispatch_value_to_string(
             for d in method_diags {
               diagnostics.push(d)
             }
-            value_to_string_for_join(value)
+            value_to_string_for_join(value, class_label~)
           } else {
-            value_to_string_for_join(value)
+            value_to_string_for_join(value, class_label~)
           }
         None => value_to_string_for_join(value)
       }
@@ -9723,10 +9744,10 @@ fn bind_for_generator_iteration(
   let iter_cache = copy_value_bindings(cache)
   match var2 {
     Some(name2) => {
-      iter_cache.push({ name: var1, value: entry.key })
-      iter_cache.push({ name: name2, value: entry.value })
+      iter_cache.push({ name: var1, value: entry.key, })
+      iter_cache.push({ name: name2, value: entry.value, })
     }
-    None => iter_cache.push({ name: var1, value: entry.value })
+    None => iter_cache.push({ name: var1, value: entry.value, })
   }
   Some(iter_cache)
 }
@@ -9735,7 +9756,7 @@ fn bind_for_generator_iteration(
 fn indexed_for_generator_entries(elements : Array[Value]) -> Array[ValueEntry] {
   let entries : Array[ValueEntry] = []
   for i = 0; i < elements.length(); i = i + 1 {
-    entries.push({ key: IntValue(i.to_int64()), value: elements[i] })
+    entries.push({ key: IntValue(i.to_int64()), value: elements[i], })
   }
   entries
 }
@@ -9749,7 +9770,7 @@ fn subscript_value_entry(value : Value) -> ValueEntry? {
           lookup_member(pair_members, "@key"),
           lookup_member(pair_members, "@value"),
         ) {
-        (Some(key), Some(value)) => Some({ key, value })
+        (Some(key), Some(value)) => Some({ key, value, })
         _ => None
       }
     _ => None
@@ -9959,7 +9980,7 @@ fn for_generator_iteration_entries(value : Value) -> Array[ValueEntry]? {
 fn merge_for_generator_members(
   accumulated : Array[ValueMember],
   iter_members : Array[ValueMember],
-  iteration : Int,
+  iteration : Int32,
 ) -> Array[ValueMember] {
   let prepared : Array[ValueMember] = []
   for i = 0; i < iter_members.length(); i = i + 1 {
@@ -10101,7 +10122,7 @@ fn push_current_members_as_env(
     if !is_invisible_member_name(value_member.name) ||
       is_local_member_name(value_member.name) ||
       is_hidden_member_name(value_member.name) {
-      local_env.push({ name: bare, value: value_member.value })
+      local_env.push({ name: bare, value: value_member.value, })
     }
   }
 }
@@ -10248,7 +10269,7 @@ fn reeval_class_defaults_after_constructor_overrides(
     let local_env = copy_value_bindings(env)
     push_current_members_as_env(local_env, current)
     let reeval_cache = copy_value_bindings(cache)
-    reeval_cache.push({ name: "this", value: ObjectValue(current) })
+    reeval_cache.push({ name: "this", value: ObjectValue(current), })
     reeval_cache.push({
       name: "outer",
       value: module_object_value_from_scope(
@@ -10266,7 +10287,10 @@ fn reeval_class_defaults_after_constructor_overrides(
       name: "@__constructing_class",
       value: StringValue(type_name),
     })
-    reeval_cache.push({ name: "@__class_default_scope", value: BoolValue(true) })
+    reeval_cache.push({
+      name: "@__class_default_scope",
+      value: BoolValue(true),
+    })
     push_super_dispatch_marker(reeval_cache, type_name)
     push_sibling_class_methods(
       reeval_cache, type_name, class_env, local_env, reeval_cache,
@@ -10424,7 +10448,7 @@ fn reeval_class_defaults_after_method_overrides(
     let local_env = copy_value_bindings(env)
     push_current_members_as_env(local_env, current)
     let reeval_cache = copy_value_bindings(cache)
-    reeval_cache.push({ name: "this", value: ObjectValue(current) })
+    reeval_cache.push({ name: "this", value: ObjectValue(current), })
     reeval_cache.push({
       name: "outer",
       value: module_object_value_from_scope(
@@ -10442,7 +10466,10 @@ fn reeval_class_defaults_after_method_overrides(
       name: "@__constructing_class",
       value: StringValue(type_name),
     })
-    reeval_cache.push({ name: "@__class_default_scope", value: BoolValue(true) })
+    reeval_cache.push({
+      name: "@__class_default_scope",
+      value: BoolValue(true),
+    })
     push_super_dispatch_marker(reeval_cache, type_name)
     push_sibling_class_methods(
       reeval_cache, type_name, class_env, local_env, reeval_cache,
@@ -10575,7 +10602,7 @@ fn eval_xml_constructor_call(
                     source: None,
                     annotations: [],
                   },
-                  { name: "value", value, source: None, annotations: [] },
+                  { name: "value", value, source: None, annotations: [], },
                 ],
                 "xml.Inline",
               ),
@@ -11119,7 +11146,7 @@ fn renderer_error_type_name(
 ///|
 fn renderer_error_value_text(
   value : Value,
-  _cache : Array[ValueBinding],
+  cache : Array[ValueBinding],
   placeholders : Bool,
 ) -> String {
   match value {
@@ -11134,12 +11161,17 @@ fn renderer_error_value_text(
                 _ => render_pcf_value_inline(value)
               }
           }
-        _ =>
-          if placeholders {
-            renderer_placeholder_object_text(members)
-          } else {
-            render_pcf_value_inline(value)
+        _ => {
+          let class_label = match find_object_class_tag(members) {
+            Some(_) => renderer_error_type_name(value, cache)
+            None => "Dynamic"
           }
+          if placeholders {
+            renderer_placeholder_object_text(members, class_label)
+          } else {
+            render_pcf_value_inline(value, class_label~)
+          }
+        }
       }
     ListingValue(elements) | DefaultedListingValue(_, elements, _) =>
       if placeholders {
@@ -11229,11 +11261,10 @@ fn renderer_placeholder_mapping_text(entries : Array[ValueEntry]) -> String {
 }
 
 ///|
-fn renderer_placeholder_object_text(members : Array[ValueMember]) -> String {
-  let class_name = match find_object_class_tag(members) {
-    Some(name) => name
-    None => "Dynamic"
-  }
+fn renderer_placeholder_object_text(
+  members : Array[ValueMember],
+  class_name : String,
+) -> String {
   let visible = visible_members(members)
   if visible.length() == 0 {
     return "new \{class_name} {}"
@@ -11789,8 +11820,8 @@ fn renderer_bool_option(
 fn renderer_int_option(
   renderer_members : Array[ValueMember],
   name : String,
-  default : Int,
-) -> Int {
+  default : Int32,
+) -> Int32 {
   match lookup_member(renderer_members, name) {
     Some(IntValue(n)) => n.to_int()
     _ => default
@@ -11808,10 +11839,16 @@ fn yaml_stream_top_level_error(
     | DefaultedListingValue(_, _, _)
     | ListValue(_)
     | SetValue(_) => None
-    _ =>
-      Some(
-        "The top-level value of a YAML stream must have type `Listing`, `List`, or `Set`, but got type `\{qualify_value_type_name(value, class_env, module_name_from_cache(cache))}`. Value: \{render_pcf_value_inline(value)}",
+    _ => {
+      let class_label = qualify_value_type_name(
+        value,
+        class_env,
+        module_name_from_cache(cache),
       )
+      Some(
+        "The top-level value of a YAML stream must have type `Listing`, `List`, or `Set`, but got type `\{class_label}`. Value: \{render_pcf_value_inline(value, class_label~)}",
+      )
+    }
   }
 }
 
@@ -12087,7 +12124,7 @@ fn add_class_default_dependency_metadata(
   }
   let deps : Array[ValueMember] = []
   for name in dependency_names {
-    deps.push({ name, value: BoolValue(true), source: None, annotations: [] })
+    deps.push({ name, value: BoolValue(true), source: None, annotations: [], })
   }
   let metadata_name = hidden_member_name(
     class_default_dependency_metadata_name(),
@@ -12173,7 +12210,7 @@ fn cache_with_outer_object(
     Some(super_members) => merge_value_members(super_members, outer_members)
     None => copy_value_members(outer_members)
   }
-  next.push({ name: "outer", value: ObjectValue(resolved_outer) })
+  next.push({ name: "outer", value: ObjectValue(resolved_outer), })
   next
 }
 
@@ -12201,7 +12238,7 @@ fn cache_for_member_source_reeval(
   let next = match object_members_super(current_members) {
     Some(super_members) => {
       let with_super = copy_value_bindings(cache)
-      with_super.push({ name: "super", value: ObjectValue(super_members) })
+      with_super.push({ name: "super", value: ObjectValue(super_members), })
       with_super
     }
     None => cache
@@ -12696,7 +12733,7 @@ fn expr_calls_env_function_referencing_late_binding(
 fn synthetic_override_members(names : Array[String]) -> Array[ObjectMember] {
   let members : Array[ObjectMember] = []
   for name in names {
-    members.push({ name, type_name: None, value: NullLiteral, annotations: [] })
+    members.push({ name, type_name: None, value: NullLiteral, annotations: [], })
   }
   members
 }
@@ -12885,7 +12922,7 @@ fn merge_objects_with_late_binding(
     if !is_invisible_member_name(m.name) ||
       is_local_member_name(m.name) ||
       is_hidden_member_name(m.name) {
-      local_env.push({ name: bare, value: m.value })
+      local_env.push({ name: bare, value: m.value, })
     }
   }
   // PKL-148d: local functions inside an object body are late-bound to
@@ -13085,7 +13122,7 @@ fn class_property_type_annotation_from_class_env_with_depth(
   type_name : String,
   property_name : String,
   class_env : Array[ClassBinding],
-  depth : Int,
+  depth : Int32,
 ) -> String? {
   if depth > 8 {
     return None
@@ -13198,7 +13235,10 @@ fn resolve_object_super_member_value(
                 })
               None => ()
             }
-            super_cache.push({ name: "this", value: ObjectValue(super_members) })
+            super_cache.push({
+              name: "this",
+              value: ObjectValue(super_members),
+            })
             eval_expr_with_bindings(
               source, bindings, env, class_env, super_cache, stack, declarations,
               diagnostics, resolve_import,
@@ -13431,16 +13471,16 @@ fn push_prior_member_into_env(
       end=prior.name.length(),
     )
     let bare = strip_member_visibility_prefix(inner)
-    target.push({ name: error_member_name(bare), value: prior.value })
+    target.push({ name: error_member_name(bare), value: prior.value, })
   } else if is_local_member_name(prior.name) {
     let bare = strip_member_visibility_prefix(prior.name)
-    target.push({ name: bare, value: prior.value })
+    target.push({ name: bare, value: prior.value, })
   } else if include_receiver_members {
     if is_invisible_member_name(prior.name) {
       let bare = strip_member_visibility_prefix(prior.name)
-      target.push({ name: bare, value: prior.value })
+      target.push({ name: bare, value: prior.value, })
     } else {
-      target.push({ name: prior.name, value: prior.value })
+      target.push({ name: prior.name, value: prior.value, })
     }
   }
 }
@@ -13460,30 +13500,24 @@ fn push_prior_member_into_env(
 /// exactly what the scan decided.
 priv struct ValueBindingNames {
   source : Array[ValueBinding]
-  mut length : Int
+  mut length : Int32
   mut names : Map[String, Unit]
 }
 
 ///|
 fn ValueBindingNames::of(source : Array[ValueBinding]) -> ValueBindingNames {
-  { source, length: -1, names: Map([], capacity=0) }
+  { source, length: -1, names: Map([], capacity=0), }
 }
 
 ///|
-fn ValueBindingNames::contains(
-  self : ValueBindingNames,
-  name : String,
-) -> Bool {
+fn ValueBindingNames::contains(self : ValueBindingNames, name : String) -> Bool {
   // The evaluator appends to `cache` while members are being evaluated, and
   // `lexical_env` grows as prior members are folded in, so the length is
   // checked before answering: a stale set would report a miss for a binding
   // that had just been added. Rebuilding on growth costs one pass, which is
   // what a single scan cost anyway.
   if self.length != self.source.length() {
-    let names : Map[String, Unit] = Map(
-      [],
-      capacity=self.source.length() * 2,
-    )
+    let names : Map[String, Unit] = Map([], capacity=self.source.length() * 2)
     for binding in self.source {
       names[binding.name] = ()
       if is_hidden_member_name(binding.name) ||
@@ -13649,7 +13683,8 @@ fn eval_object_members_with_implicit_env(
       let prior_marker = lexical_value_binding_marker_name(prior_bare_name)
       let has_explicit_lexical_binding = value_bindings_contain_exact_name(
           lexical_env, prior_marker,
-        ) || cache_names.contains(prior_marker)
+        ) ||
+        cache_names.contains(prior_marker)
       // Visible prior members override an outer implicit receiver, but a
       // real lexical `let` / callable parameter remains in front. `local`
       // members and deferred-error sentinels are themselves lexical and
@@ -13727,8 +13762,8 @@ fn eval_object_members_with_implicit_env(
         for prior in values {
           snapshot.push(prior)
         }
-        lexical_env.push({ name: inflight_name, value: ObjectValue(snapshot) })
-        local_env.push({ name: inflight_name, value: ObjectValue(snapshot) })
+        lexical_env.push({ name: inflight_name, value: ObjectValue(snapshot), })
+        local_env.push({ name: inflight_name, value: ObjectValue(snapshot), })
       }
     }
     // PKL-148x: Dynamic-shape sentinels. `@subscript$<offset>`
@@ -13914,7 +13949,7 @@ fn eval_object_members_with_implicit_env(
           source_expr,
           body_members,
           var1_type,
-          var2_type
+          var2_type,
         ) => {
           match
             eval_for_generator(

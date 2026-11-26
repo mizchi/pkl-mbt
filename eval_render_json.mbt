@@ -29,7 +29,7 @@ pub fn render_value_as_json_document_with_indent(
 ///|
 fn render_json_value(
   value : Value,
-  indent : Int,
+  indent : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -154,7 +154,7 @@ fn render_json_string(value : String, buf : StringBuilder) -> Unit {
 }
 
 ///|
-fn json_hex4(code : Int) -> String {
+fn json_hex4(code : Int32) -> String {
   let digits = "0123456789abcdef"
   let buf = StringBuilder()
   let mut i = 12
@@ -193,7 +193,7 @@ fn json_coerce_key(value : Value) -> String {
 ///|
 fn write_json_indent(
   buf : StringBuilder,
-  indent : Int,
+  indent : Int32,
   indent_text : String,
 ) -> Unit {
   for i = 0; i < indent; i = i + 1 {
@@ -204,7 +204,7 @@ fn write_json_indent(
 ///|
 fn render_json_object_from_members(
   members : Array[ValueMember],
-  indent : Int,
+  indent : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -231,7 +231,7 @@ fn render_json_object_from_members(
 ///|
 fn render_json_object_from_entries(
   entries : Array[ValueEntry],
-  indent : Int,
+  indent : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -257,7 +257,7 @@ fn render_json_object_from_entries(
 ///|
 fn render_json_array(
   elements : Array[Value],
-  indent : Int,
+  indent : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {

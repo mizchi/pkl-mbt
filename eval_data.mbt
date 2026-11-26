@@ -175,7 +175,7 @@ fn json_to_value(j : Json, use_mapping : Bool) -> Value {
       if use_mapping {
         let entries : Array[ValueEntry] = []
         for k, v in map {
-          entries.push({ key: StringValue(k), value: json_to_value(v, true) })
+          entries.push({ key: StringValue(k), value: json_to_value(v, true), })
         }
         MappingValue(entries)
       } else {
@@ -208,7 +208,7 @@ fn parser_use_mapping(members : Array[ValueMember]) -> Bool {
 }
 
 ///|
-fn parser_max_collection_aliases(members : Array[ValueMember]) -> Int {
+fn parser_max_collection_aliases(members : Array[ValueMember]) -> Int32 {
   match lookup_member(members, "maxCollectionAliases") {
     Some(IntValue(n)) if n >= 0L => n.to_int()
     _ => 50
@@ -259,7 +259,7 @@ fn rewrite_yaml_folded_block_indicator_line(line : String) -> String {
 ///|
 fn yaml_is_folded_block_indicator_position(
   chars : Array[Char],
-  index : Int,
+  index : Int32,
 ) -> Bool {
   let mut prev = index - 1
   while prev >= 0 && (chars[prev] == ' ' || chars[prev] == '\t') {
@@ -269,7 +269,10 @@ fn yaml_is_folded_block_indicator_position(
 }
 
 ///|
-fn yaml_block_indicator_has_chomping(chars : Array[Char], index : Int) -> Bool {
+fn yaml_block_indicator_has_chomping(
+  chars : Array[Char],
+  index : Int32,
+) -> Bool {
   let mut i = index + 1
   while i < chars.length() {
     let c = chars[i]
@@ -299,8 +302,8 @@ fn yaml_block_indicator_has_chomping(chars : Array[Char], index : Int) -> Bool {
 /// `NullValue` — the upstream `yaml` package emits it for parse
 /// inputs the loader couldn't classify.
 priv struct YamlAliasRefs {
-  array_refs : Array[(Array[@yaml.Yaml], Int, Int64)]
-  map_refs : Array[(Map[String, @yaml.Yaml], Int, Int64)]
+  array_refs : Array[(Array[@yaml.Yaml], Int32, Int64)]
+  map_refs : Array[(Map[String, @yaml.Yaml], Int32, Int64)]
   mut next_id : Int64
 }
 
@@ -310,7 +313,7 @@ priv struct YamlAliasRefs {
 /// repeated maps receive an internal alias tag; independent equal maps stay
 /// structurally equal and untagged.
 fn yaml_alias_refs_for_documents(docs : Array[@yaml.Yaml]) -> YamlAliasRefs {
-  let refs = YamlAliasRefs::{ array_refs: [], map_refs: [], next_id: 1L }
+  let refs = YamlAliasRefs::{ array_refs: [], map_refs: [], next_id: 1L, }
   for doc in docs {
     collect_yaml_alias_refs(doc, refs)
   }
@@ -381,7 +384,7 @@ fn yaml_map_alias_id(
 }
 
 ///|
-fn yaml_collection_alias_count(refs : YamlAliasRefs) -> Int {
+fn yaml_collection_alias_count(refs : YamlAliasRefs) -> Int32 {
   let mut count = 0
   for entry in refs.array_refs {
     if entry.1 > 1 {

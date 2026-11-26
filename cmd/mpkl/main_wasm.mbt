@@ -1,13 +1,13 @@
 // Sandboxed Marketplace entry point for `mpkl`.
 //
 // The native / JS CLI resolves files, imports, packages, and network resources
-// asynchronously. `moon runwasm` exposes a synchronous local-file subset: it
+// asynchronously. The Wasm entry exposes a synchronous local-file subset: it
 // accepts either one self-contained module via `--source` or a filesystem entry
 // point whose relative imports and module relations are loaded recursively.
 
 ///|
 priv struct WasmCommandResult {
-  exit_code : Int
+  exit_code : Int32
   output : String
 }
 
@@ -17,8 +17,8 @@ fn wasm_usage() -> String {
 }
 
 ///|
-fn wasm_result(exit_code : Int, output : String) -> WasmCommandResult {
-  { exit_code, output }
+fn wasm_result(exit_code : Int32, output : String) -> WasmCommandResult {
+  { exit_code, output, }
 }
 
 ///|
@@ -637,25 +637,7 @@ fn run_wasm_command(args : Array[String]) -> WasmCommandResult {
 }
 
 ///|
-fn keep_wasm_imports_linked() -> Unit {
-  // Imports are shared with the native / JS CLI at package scope. Keep the
-  // target-specific aliases referenced so `--deny-warn` remains useful on
-  // wasm without granting these capabilities to the Marketplace command.
-  ignore(@fs.path_exists)
-  let _http_ref : @http.Response? = None
-  ignore(_http_ref)
-  ignore(@zlib.crc32(b""))
-  ignore(@async.is_being_cancelled)
-  ignore(@utf8.decode(b""[:]) catch { _ => "" })
-  ignore(@env.current_dir)
-  let _json_path_ref : @json.JsonPath? = None
-  ignore(_json_path_ref)
-  ignore(@crypto.sha256(b""))
-}
-
-///|
 fn main {
-  keep_wasm_imports_linked()
   let cli_args = @env.args()
   let args : Array[String] = []
   for i = 1; i < cli_args.length(); i = i + 1 {
@@ -666,6 +648,6 @@ fn main {
     println(result.output)
   }
   if result.exit_code != 0 {
-    @sys.exit(result.exit_code)
+    @env.exit(result.exit_code)
   }
 }

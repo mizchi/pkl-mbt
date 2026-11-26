@@ -1,11 +1,11 @@
 ///|
-fn test_push_u16_le(out : Array[Byte], value : Int) -> Unit {
+fn test_push_u16_le(out : Array[Byte], value : Int32) -> Unit {
   out.push((value & 0xff).to_byte())
   out.push(((value >> 8) & 0xff).to_byte())
 }
 
 ///|
-fn test_push_u32_le(out : Array[Byte], value : Int) -> Unit {
+fn test_push_u32_le(out : Array[Byte], value : Int32) -> Unit {
   out.push((value & 0xff).to_byte())
   out.push(((value >> 8) & 0xff).to_byte())
   out.push(((value >> 16) & 0xff).to_byte())
@@ -28,7 +28,7 @@ fn test_bytes(out : Array[Byte]) -> Bytes {
 fn test_zip_one_file(
   path : String,
   content : Bytes,
-  compression : Int,
+  compression : Int32,
 ) -> Bytes {
   let compressed = if compression == 8 {
     @zlib.deflate_compress(content)
@@ -178,7 +178,12 @@ test "YAML null projection drops object and Dynamic entry nulls" {
           source: None,
           annotations: [],
         },
-        { name: "@value", value: @pkl.NullValue, source: None, annotations: [] },
+        {
+          name: "@value",
+          value: @pkl.NullValue,
+          source: None,
+          annotations: [],
+        },
       ]),
       source: None,
       annotations: [],
@@ -205,7 +210,7 @@ test "YAML null projection drops object and Dynamic entry nulls" {
   ])
   let projected = strip_null_object_properties(
     @pkl.ObjectValue([
-      { name: "Unused", value: @pkl.NullValue, source: None, annotations: [] },
+      { name: "Unused", value: @pkl.NullValue, source: None, annotations: [], },
       {
         name: "Metadata",
         value: dynamic_entries,

@@ -43,12 +43,12 @@ fn reflect_reflectee_name(members : Array[ValueMember]) -> String? {
 
 ///|
 fn reflect_member(name : String, value : Value) -> ValueMember {
-  { name, value, source: None, annotations: [] }
+  { name, value, source: None, annotations: [], }
 }
 
 ///|
 fn reflect_hidden_member(name : String, value : Value) -> ValueMember {
-  { name: hidden_member_name(name), value, source: None, annotations: [] }
+  { name: hidden_member_name(name), value, source: None, annotations: [], }
 }
 
 ///|
@@ -688,7 +688,10 @@ fn doc_comment_before_class_member(
 /// `doc_comment_before_reflect_decl` / `module_property_doc_comment_from_source`
 /// used to do inline before they were routed through
 /// `reflect_source_index`.
-fn collect_doc_comment_above(lines : Array[String], line_idx : Int) -> String? {
+fn collect_doc_comment_above(
+  lines : Array[String],
+  line_idx : Int32,
+) -> String? {
   let docs : Array[String] = []
   let mut j = line_idx - 1
   while j >= 0 {
@@ -859,10 +862,10 @@ priv struct ReflectSourceIndex {
   // observed inside a class body. Combined with `lines` this gives
   // both the trimmed declaration text and the position needed to walk
   // backwards looking for doc comments.
-  class_member_line : Map[String, Int]
+  class_member_line : Map[String, Int32]
   // `name kind → line index` for top-level declarations (class,
   // function, typealias, module).
-  module_decl_line : Map[String, Int]
+  module_decl_line : Map[String, Int32]
 }
 
 ///|
@@ -911,8 +914,8 @@ fn build_reflect_source_index(text : String) -> ReflectSourceIndex {
   for view in split {
     lines.push(view.to_owned())
   }
-  let class_member_line : Map[String, Int] = Map([], capacity=64)
-  let module_decl_line : Map[String, Int] = Map([], capacity=64)
+  let class_member_line : Map[String, Int32] = Map([], capacity=64)
+  let module_decl_line : Map[String, Int32] = Map([], capacity=64)
   let mut current_class : String? = None
   // Brace depth INSIDE the current class body. Once the `class X {` line is
   // seen we treat `{` / `}` outside string / comment / generic contexts as
@@ -1000,7 +1003,7 @@ fn build_reflect_source_index(text : String) -> ReflectSourceIndex {
       None => ()
     }
   }
-  { lines, class_member_line, module_decl_line }
+  { lines, class_member_line, module_decl_line, }
 }
 
 ///|
@@ -1011,7 +1014,7 @@ fn build_reflect_source_index(text : String) -> ReflectSourceIndex {
 /// tracker in `build_reflect_source_index` so a closing `}` ends
 /// the class body and sibling declarations (`typealias`, …) get
 /// attributed to module scope.
-fn count_braces_in_source_line(line : String) -> (Int, Int) {
+fn count_braces_in_source_line(line : String) -> (Int32, Int32) {
   let len = line.length()
   let mut opens = 0
   let mut closes = 0
@@ -1906,7 +1909,7 @@ fn reflect_property_default_value(
 }
 
 ///|
-fn reflect_entry_index(entries : Array[ValueEntry], key : Value) -> Int {
+fn reflect_entry_index(entries : Array[ValueEntry], key : Value) -> Int32 {
   for i = 0; i < entries.length(); i = i + 1 {
     if entries[i].key == key {
       return i
@@ -2074,9 +2077,9 @@ fn reflect_class_all_property_entries(
         resolve_import,
       )
       if idx >= 0 {
-        entries[idx] = { key, value }
+        entries[idx] = { key, value, }
       } else {
-        entries.push({ key, value })
+        entries.push({ key, value, })
       }
     }
   }
@@ -2812,9 +2815,9 @@ fn reflect_property_object(
     None => NullValue
   }
   ObjectValue([
-    { name: "name", value: StringValue(name), source: None, annotations: [] },
-    { name: "typeName", value: type_value, source: None, annotations: [] },
-    { name: "docComment", value: doc_value, source: None, annotations: [] },
+    { name: "name", value: StringValue(name), source: None, annotations: [], },
+    { name: "typeName", value: type_value, source: None, annotations: [], },
+    { name: "docComment", value: doc_value, source: None, annotations: [], },
   ])
 }
 
@@ -3132,7 +3135,7 @@ fn lookup_visible_member(members : Array[ValueMember], name : String) -> Value? 
 ///|
 priv struct ClassEnvIndex {
   env : Array[ClassBinding]
-  length : Int
+  length : Int32
   map : Map[String, ClassBinding]
 }
 
@@ -3143,7 +3146,7 @@ priv struct ClassEnvIndex {
 /// every lookup; profiled on apple-pkl/stdlib/base.pkl, the previous
 /// reverse-walk still attributed ~95 of ~5000 samples to this
 /// function. The map turns each lookup into an O(1) Map.get.
-let class_env_index_cache : Ref[Array[ClassEnvIndex]] = { val: [] }
+let class_env_index_cache : Ref[Array[ClassEnvIndex]] = { val: [], }
 
 ///|
 fn lookup_class_binding(
@@ -3168,7 +3171,7 @@ fn lookup_class_binding(
       for binding in env {
         map[binding.name] = binding
       }
-      let entry : ClassEnvIndex = { env, length: env_len, map }
+      let entry : ClassEnvIndex = { env, length: env_len, map, }
       while class_env_index_cache.val.length() >= 4 {
         let _ = class_env_index_cache.val.remove(0)
       }
@@ -3182,7 +3185,7 @@ fn lookup_class_binding(
       if name == "reflect.Type" ||
         name == "reflect.Property" ||
         name == "reflect.Method" {
-        Some({ name, parent_name: None, properties: [], methods: [] })
+        Some({ name, parent_name: None, properties: [], methods: [], })
       } else {
         None
       }
@@ -3332,7 +3335,7 @@ fn collect_class_property_names_seen(
 ///|
 priv struct TypeAliasEnvIndex {
   env : Array[EvalTypeAliasBinding]
-  length : Int
+  length : Int32
   map : Map[String, String]
 }
 
@@ -3341,7 +3344,7 @@ priv struct TypeAliasEnvIndex {
 /// `eval_type_alias_bindings` is already cached per-declarations, but
 /// each cached result is then looked up name-by-name on the reflect /
 /// synthesize-default paths; this index makes those lookups O(1).
-let type_alias_env_index_cache : Ref[Array[TypeAliasEnvIndex]] = { val: [] }
+let type_alias_env_index_cache : Ref[Array[TypeAliasEnvIndex]] = { val: [], }
 
 ///|
 fn lookup_eval_type_alias(
@@ -3366,7 +3369,7 @@ fn lookup_eval_type_alias(
       for binding in env {
         map[binding.name] = binding.target
       }
-      let entry : TypeAliasEnvIndex = { env, length: env_len, map }
+      let entry : TypeAliasEnvIndex = { env, length: env_len, map, }
       while type_alias_env_index_cache.val.length() >= 4 {
         let _ = type_alias_env_index_cache.val.remove(0)
       }
@@ -3728,10 +3731,10 @@ fn deep_merge_amend_member_value(
 /// a LambdaExpr is evaluated or a function declaration is loaded.
 /// Distinct lambda literals get distinct ids, so structural payloads
 /// no longer collide under `==`.
-let lambda_id_counter : Ref[Int] = { val: 0 }
+let lambda_id_counter : Ref[Int32] = { val: 0, }
 
 ///|
-fn fresh_function_id() -> Int {
+fn fresh_function_id() -> Int32 {
   lambda_id_counter.val = lambda_id_counter.val + 1
   lambda_id_counter.val
 }

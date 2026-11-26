@@ -125,7 +125,7 @@ fn push_lexical_value_binding(
   name : String,
   value : Value,
 ) -> Unit {
-  target.push({ name, value })
+  target.push({ name, value, })
   target.push({
     name: lexical_value_binding_marker_name(name),
     value: BoolValue(true),
@@ -546,7 +546,7 @@ fn resolve_binding_value(
                     value,
                     diagnostics,
                   ) {
-                  cache.push({ name: binding.name, value })
+                  cache.push({ name: binding.name, value, })
                   Some(value)
                 } else {
                   None
@@ -758,7 +758,7 @@ fn resolve_binding_value(
                 None
               }
               None => {
-                cache.push({ name: binding.name, value: typed_value })
+                cache.push({ name: binding.name, value: typed_value, })
                 Some(typed_value)
               }
             }
@@ -797,7 +797,7 @@ fn push_receiver_method_bindings(
   receiver_members : Array[ValueMember],
 ) -> Unit {
   for value_member in receiver_members {
-    method_cache.push({ name: value_member.name, value: value_member.value })
+    method_cache.push({ name: value_member.name, value: value_member.value, })
     // PKL-148e: hidden / local class properties are stored under their
     // visibility prefix. The method body references them by the bare
     // name (`c`, not `@hidden$c` / `@local$c`); push the stripped form
@@ -809,7 +809,7 @@ fn push_receiver_method_bindings(
       })
     }
   }
-  method_cache.push({ name: "this", value: ObjectValue(receiver_members) })
+  method_cache.push({ name: "this", value: ObjectValue(receiver_members), })
 }
 
 ///|
@@ -1133,7 +1133,7 @@ fn synth_type_alias_mirror_for_qualified(
       source: None,
       annotations: [],
     },
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
   ])
 }
 
@@ -1192,7 +1192,7 @@ fn synth_class_mirror_for_qualified(
     // declared on the type). pkl-mbt doesn't surface modifier text
     // through the AST yet, so default to an empty Set — `types/modifiersForTypes`
     // and other `.modifiers` consumers see the expected empty Set form.
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
   ])
 }
 
@@ -1224,7 +1224,7 @@ fn synth_module_class_mirror(name : String, uri : String) -> Value {
       source: None,
       annotations: [],
     },
-    { name: "name", value: StringValue(name), source: None, annotations: [] },
+    { name: "name", value: StringValue(name), source: None, annotations: [], },
     {
       name: hidden_member_name("__qualified_name"),
       value: StringValue(name),
@@ -1237,7 +1237,7 @@ fn synth_module_class_mirror(name : String, uri : String) -> Value {
       source: None,
       annotations: [],
     },
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
   ])
 }
 

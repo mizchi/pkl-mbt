@@ -162,7 +162,7 @@ fn infer_expr_with_bindings(
           diagnostics,
           resolve_import,
         )
-        entry_types.push({ key, value })
+        entry_types.push({ key, value, })
       }
       MappingType(entry_types)
     }
@@ -516,7 +516,7 @@ fn infer_expr_with_bindings(
       )
       let body_env = copy_type_bindings(env)
       let body_cache = copy_type_bindings(cache)
-      body_env.push({ name, typ, alias_decl: None, bound: None })
+      body_env.push({ name, typ, alias_decl: None, bound: None, })
       infer_expr_with_bindings(
         body, bindings, body_env, type_env, body_cache, stack, diagnostics, resolve_import,
       )
@@ -970,7 +970,7 @@ fn infer_program(
           }
         None => UnknownType
       }
-      fields.push({ name: binding.name, typ: slot_type })
+      fields.push({ name: binding.name, typ: slot_type, })
       continue
     }
     match
@@ -997,7 +997,7 @@ fn infer_program(
           diagnostics,
         )
         if binding.exported {
-          fields.push({ name: binding.name, typ })
+          fields.push({ name: binding.name, typ, })
         }
       }
       None => ()

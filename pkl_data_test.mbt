@@ -3367,9 +3367,9 @@ test "Properties renderer flattens Mapping with coerced keys" {
     ValueMember::{
       name: "map",
       value: MappingValue([
-        ValueEntry::{ key: StringValue("one"), value: IntValue(1) },
-        ValueEntry::{ key: IntValue(2), value: BoolValue(true) },
-        ValueEntry::{ key: NullValue, value: StringValue("nullish") },
+        ValueEntry::{ key: StringValue("one"), value: IntValue(1), },
+        ValueEntry::{ key: IntValue(2), value: BoolValue(true), },
+        ValueEntry::{ key: NullValue, value: StringValue("nullish"), },
       ]),
       source: None,
       annotations: [],

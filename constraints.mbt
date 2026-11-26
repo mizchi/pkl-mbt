@@ -53,7 +53,7 @@ priv enum ConstraintCompareOp {
 }
 
 ///|
-fn pkl_parse_constraint_int_text(text : String) -> Int? {
+fn pkl_parse_constraint_int_text(text : String) -> Int32? {
   if text.length() == 0 {
     return None
   }
@@ -191,7 +191,7 @@ fn pkl_split_constraint_arguments(text : String) -> Array[String] {
 /// `brute_force_find` / `boyer_moore_horspool_find` which dominate
 /// the reflect / type-name profile when used with single-char
 /// patterns; this avoids that dispatch.
-fn string_index_of_char(s : String, c : Char) -> Int {
+fn string_index_of_char(s : String, c : Char) -> Int32 {
   let target = c.to_int()
   for i = 0; i < s.length(); i = i + 1 {
     if s[i].to_int() == target {
@@ -243,7 +243,7 @@ fn trim_spaces(text : String) -> String {
 }
 
 ///|
-fn pkl_constrained_type_paren_index(name : String) -> Int? {
+fn pkl_constrained_type_paren_index(name : String) -> Int32? {
   // Fast path: a constrained-type name (`Int(isBetween(...))`) must
   // contain at least one `(`. Type names without a paren — `Int`,
   // `Listing<Foo>`, `String` — are by far the common case on the
@@ -283,7 +283,10 @@ fn pkl_constrained_type_paren_index(name : String) -> Int? {
 }
 
 ///|
-fn pkl_constrained_type_suffix_is_balanced(name : String, start : Int) -> Bool {
+fn pkl_constrained_type_suffix_is_balanced(
+  name : String,
+  start : Int32,
+) -> Bool {
   let mut parens = 0
   let mut brackets = 0
   let mut angles = 0
@@ -419,7 +422,7 @@ fn pkl_is_between_range(text : String) -> ConstraintIntRange? {
           pkl_parse_constraint_double_text(parts[0]),
           pkl_parse_constraint_double_text(parts[1]),
         ) {
-        (Some(lower), Some(upper)) => Some({ lower, upper })
+        (Some(lower), Some(upper)) => Some({ lower, upper, })
         _ => None
       }
     }
@@ -463,7 +466,7 @@ fn pkl_single_int_constraint_call(text : String) -> ConstraintIntCall? {
           end=call_text.length() - 1,
         )
         match pkl_parse_constraint_double_text(inner) {
-          Some(argument) => Some({ name, argument })
+          Some(argument) => Some({ name, argument, })
           None => None
         }
       }
@@ -725,7 +728,7 @@ fn pkl_lookup_type_alias_target(
 fn pkl_user_defined_constrained_type_source_name_with_depth(
   name : String,
   declarations : Array[Declaration],
-  depth : Int,
+  depth : Int32,
 ) -> String? {
   if depth > 8 {
     return None
@@ -770,7 +773,7 @@ fn pkl_constrained_type_annotation_has_supported_constraint(
 /// capped to keep mutually-recursive aliases from looping the cascade.
 fn pkl_constrained_type_annotation_has_supported_constraint_with_depth(
   type_name : String,
-  depth : Int,
+  depth : Int32,
 ) -> Bool {
   if depth > 8 {
     return false

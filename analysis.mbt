@@ -9,17 +9,18 @@ pub struct AnalysisSession {
 
 ///|
 priv struct AnalysisCounters {
-  mut parse_count : Int
-  mut typecheck_count : Int
-  mut eval_count : Int
+  mut parse_count : Int32
+  mut typecheck_count : Int32
+  mut eval_count : Int32
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct AnalysisStats {
-  parse_count : Int
-  typecheck_count : Int
-  eval_count : Int
-} derive(Eq, Debug)
+  parse_count : Int32
+  typecheck_count : Int32
+  eval_count : Int32
+}
 
 ///|
 pub fn AnalysisSession::new() -> AnalysisSession {
@@ -57,7 +58,7 @@ pub fn AnalysisSession::new() -> AnalysisSession {
     eval_module_path(sources, rt, path, [])
   })
   evals.register(rt)
-  AnalysisSession::{ db, sources, types, evals, counters }
+  AnalysisSession::{ db, sources, types, evals, counters, }
 }
 
 ///|

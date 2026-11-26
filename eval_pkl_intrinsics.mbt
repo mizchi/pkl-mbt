@@ -14,7 +14,7 @@ fn is_pkl_math_intrinsic_call(
 }
 
 ///|
-fn pkl_math_intrinsic_arity(name : String) -> Int? {
+fn pkl_math_intrinsic_arity(name : String) -> Int32? {
   match name {
     "_pkl_math_sqrt"
     | "_pkl_math_cbrt"
@@ -207,7 +207,7 @@ fn eval_pkl_math_intrinsic(
     // same `ln`, matching the upstream gold for `api/mathModule`.
     "_pkl_math_log2" =>
       Some(FloatValue(@math.ln(arg_values[0]) / @math.ln(2.0)))
-    "_pkl_math_log10" => Some(FloatValue(@math.log10(arg_values[0])))
+    "_pkl_math_log10" => Some(FloatValue(fdlibm_log10(arg_values[0])))
     "_pkl_math_exp" => Some(FloatValue(@math.exp(arg_values[0])))
     "_pkl_math_floor" => Some(FloatValue(arg_values[0].floor()))
     "_pkl_math_ceil" => Some(FloatValue(arg_values[0].ceil()))
@@ -311,7 +311,7 @@ fn is_pkl_semver_intrinsic_call(
 }
 
 ///|
-fn pkl_semver_intrinsic_arity(name : String) -> Int? {
+fn pkl_semver_intrinsic_arity(name : String) -> Int32? {
   match name {
     "_pkl_semver_parse" | "_pkl_semver_parse_or_null" => Some(1)
     "_pkl_semver_compare" => Some(2)
@@ -335,7 +335,7 @@ fn is_pkl_reflect_intrinsic_call(
 }
 
 ///|
-fn pkl_reflect_intrinsic_arity(name : String) -> Int? {
+fn pkl_reflect_intrinsic_arity(name : String) -> Int32? {
   match name {
     "_pkl_reflect_type"
     | "_pkl_reflect_class"
@@ -354,7 +354,7 @@ fn pkl_reflect_intrinsic_arity(name : String) -> Int? {
 /// its five components. Numeric core fields must be ASCII digits and
 /// non-negative; pre-release / build segments may contain ASCII
 /// alphanumerics, dots, and hyphens. Returns None on bad input.
-fn pkl_semver_decompose(s : String) -> (Int, Int, Int, String?, String?)? {
+fn pkl_semver_decompose(s : String) -> (Int32, Int32, Int32, String?, String?)? {
   let (head, build) = match s.find("+") {
     None => (s, None)
     Some(idx) =>
@@ -390,7 +390,7 @@ fn pkl_semver_decompose(s : String) -> (Int, Int, Int, String?, String?)? {
 }
 
 ///|
-fn parse_semver_int(s : String) -> Int raise {
+fn parse_semver_int(s : String) -> Int32 raise {
   if s.length() == 0 {
     fail("empty numeric segment")
   }
@@ -430,9 +430,9 @@ fn is_valid_semver_identifier_list(s : String) -> Bool {
 
 ///|
 fn semver_value(
-  major : Int,
-  minor : Int,
-  patch : Int,
+  major : Int32,
+  minor : Int32,
+  patch : Int32,
   pre : String?,
   build : String?,
 ) -> Value {
@@ -490,7 +490,7 @@ fn semver_value(
 /// pairwise. Numeric identifiers compare numerically; alphanumeric
 /// identifiers compare lexicographically; numeric < alphanumeric;
 /// fewer identifiers < more identifiers (left-aligned).
-fn compare_semver_prerelease(a : String?, b : String?) -> Int {
+fn compare_semver_prerelease(a : String?, b : String?) -> Int32 {
   match (a, b) {
     (None, None) => 0
     // Version with pre-release ranks below version without pre-release.
@@ -537,7 +537,7 @@ fn is_numeric_identifier(s : String) -> Bool {
 }
 
 ///|
-fn compare_semver_identifier(a : String, b : String) -> Int {
+fn compare_semver_identifier(a : String, b : String) -> Int32 {
   let a_num = is_numeric_identifier(a)
   let b_num = is_numeric_identifier(b)
   if a_num && b_num {
@@ -560,7 +560,7 @@ fn compare_semver_identifier(a : String, b : String) -> Int {
 }
 
 ///|
-fn compare_semver_values(a : Value, b : Value) -> Int? {
+fn compare_semver_values(a : Value, b : Value) -> Int32? {
   let (a_major, a_minor, a_patch, a_pre) = match extract_semver_core(a) {
     Some(t) => t
     None => return None
@@ -582,7 +582,7 @@ fn compare_semver_values(a : Value, b : Value) -> Int? {
 }
 
 ///|
-fn extract_semver_core(v : Value) -> (Int, Int, Int, String?)? {
+fn extract_semver_core(v : Value) -> (Int32, Int32, Int32, String?)? {
   match v {
     ObjectValue(members) => {
       let major = match find_int_member(members, "major") {
@@ -760,7 +760,7 @@ fn find_member(members : Array[ValueMember], name : String) -> Value? {
 }
 
 ///|
-fn find_int_member(members : Array[ValueMember], name : String) -> Int? {
+fn find_int_member(members : Array[ValueMember], name : String) -> Int32? {
   match find_member(members, name) {
     Some(IntValue(n)) => Some(n.to_int())
     _ => None
@@ -1691,7 +1691,7 @@ fn eval_pkl_analyze_intrinsic(
       key: StringValue(key),
       value: ListingValue(import_objects),
     })
-    resolved_entries.push({ key: StringValue(key), value: StringValue(key) })
+    resolved_entries.push({ key: StringValue(key), value: StringValue(key), })
   }
   Some(
     ObjectValue([
@@ -1730,9 +1730,9 @@ fn analyze_seen(seen : Array[String], uri : String) -> Bool {
 }
 
 ///|
-fn analyze_sort_keys(keys : Array[String]) -> Array[Int] {
+fn analyze_sort_keys(keys : Array[String]) -> Array[Int32] {
   let n = keys.length()
-  let order : Array[Int] = []
+  let order : Array[Int32] = []
   for i in 0..<n {
     order.push(i)
   }

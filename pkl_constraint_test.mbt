@@ -2,7 +2,7 @@
 test "support multiple Pkl type constraint predicates" {
   assert_true(
     typecheck_source("value: Int(isPositive, isLessThan(10)) = 3") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source("value: Int(isPositive, isLessThan(10)) = 10")
     is TypeError(type_diagnostics) else {
@@ -28,7 +28,7 @@ test "support multiple Pkl type constraint predicates" {
 test "support negated Pkl type constraint predicates" {
   assert_true(
     typecheck_source("value: Int(!isPositive) = -1") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source("value: Int(!isPositive) = 1")
     is TypeError(type_diagnostics) else {
@@ -56,13 +56,13 @@ test "evaluate Pkl user-defined type constraint functions" {
     typecheck_source(
       "function above(n) = (x) -> x > n\nvalue: Int(above(5)) = 6",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "function above(n) = (x) -> x > n\ntypealias Above5 = Int(above(5))\nvalue: Above5 = 6",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "function above(n) = (x) -> x > n\nvalue: Int(above(5)) = 5",
@@ -118,7 +118,7 @@ test "evaluate Pkl user-defined type constraint functions" {
 test "evaluate and typecheck Pkl constrained type annotation predicates" {
   assert_true(
     typecheck_source("value: Int(isBetween(0, 10)) = 3") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source("value: Int(isBetween(0, 10)) = 11")
     is TypeError(type_diagnostics) else {
@@ -184,8 +184,8 @@ test "typecheck Pkl nullable annotations" {
     typecheck_source("name: String? = null\nother: String? = \"hawk\"") ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "name", typ: NullableType(StringType) },
-        TypeMember::{ name: "other", typ: NullableType(StringType) },
+        TypeMember::{ name: "name", typ: NullableType(StringType), },
+        TypeMember::{ name: "other", typ: NullableType(StringType), },
       ]),
     ),
   )
@@ -200,7 +200,7 @@ test "typecheck Pkl nullable annotations" {
     typecheck_source(
       "function label(x: String?): String = x ?? \"none\"\nvalue = label(null)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: StringType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: StringType, }])),
   )
 }
 
@@ -220,10 +220,10 @@ test "typecheck Pkl generic collection annotations" {
     ) ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "numbers", typ: ListingType([IntType]) },
+        TypeMember::{ name: "numbers", typ: ListingType([IntType]), },
         TypeMember::{
           name: "habitats",
-          typ: MappingType([TypeEntry::{ key: StringType, value: StringType }]),
+          typ: MappingType([TypeEntry::{ key: StringType, value: StringType, }]),
         },
       ]),
     ),
@@ -274,8 +274,8 @@ test "typecheck Pkl rich typealias annotations" {
     ) ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "name", typ: NullableType(StringType) },
-        TypeMember::{ name: "names", typ: ListingType([StringType]) },
+        TypeMember::{ name: "name", typ: NullableType(StringType), },
+        TypeMember::{ name: "names", typ: ListingType([StringType]), },
       ]),
     ),
   )
@@ -306,8 +306,8 @@ test "typecheck Pkl union type annotations" {
     typecheck_source("name: String | Int = \"hawk\"\nage: String | Int = 1") ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "name", typ: UnionType([StringType, IntType]) },
-        TypeMember::{ name: "age", typ: UnionType([StringType, IntType]) },
+        TypeMember::{ name: "name", typ: UnionType([StringType, IntType]), },
+        TypeMember::{ name: "age", typ: UnionType([StringType, IntType]), },
       ]),
     ),
   )
@@ -330,7 +330,7 @@ test "typecheck Pkl union type annotations" {
     ) ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "value", typ: UnionType([StringType, IntType]) },
+        TypeMember::{ name: "value", typ: UnionType([StringType, IntType]), },
       ]),
     ),
   )
@@ -338,7 +338,7 @@ test "typecheck Pkl union type annotations" {
     typecheck_source("value = if (true) \"hawk\" else 1") ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "value", typ: UnionType([StringType, IntType]) },
+        TypeMember::{ name: "value", typ: UnionType([StringType, IntType]), },
       ]),
     ),
   )
@@ -372,13 +372,13 @@ test "typecheck Pkl rich is and as type operands" {
     typecheck_source("value = 1 as String | Int") ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "value", typ: UnionType([StringType, IntType]) },
+        TypeMember::{ name: "value", typ: UnionType([StringType, IntType]), },
       ]),
     ),
   )
   assert_true(
     typecheck_source("ok = new Listing { 1 } is Listing<String | Int>") ==
-    TypeOk(ObjectType([TypeMember::{ name: "ok", typ: BoolType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "ok", typ: BoolType, }])),
   )
 
   guard typecheck_source("ok = 1 is Missing") is TypeError(diagnostics) else {
@@ -393,19 +393,19 @@ test "typecheck Pkl is guards narrow union types" {
     typecheck_source(
       "function plusOne(x: String | Int): Int = if (x is Int) x + 1 else 0\nvalue = plusOne(1)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "function plusOne(x: String | Int): Int = if (x is String) 0 else x + 1\nvalue = plusOne(1)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "local input: String | Int = 1\nvalue: Int = if (input is Int) input + 1 else 0",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
 
   guard typecheck_source(
@@ -424,7 +424,7 @@ test "typecheck Pkl compound is guards narrow union types" {
     is BinaryExpr(
       And,
       BinaryExpr(Is, Identifier("x"), Identifier(type_name)),
-      _
+      _,
     ) else {
     panic()
   }
@@ -434,19 +434,19 @@ test "typecheck Pkl compound is guards narrow union types" {
     typecheck_source(
       "function plusPositive(x: String | Int): Int = if (x is Int && x > 0) x + 1 else 0\nvalue = plusPositive(1)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "function addInts(x: String | Int, y: String | Int): Int = if (x is Int && y is Int) x + y else 0\nvalue = addInts(1, 2)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "local input: String | Int = 1\nok = input is Int && input > 0",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "ok", typ: BoolType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "ok", typ: BoolType, }])),
   )
 }
 
@@ -456,25 +456,25 @@ test "typecheck Pkl null guards narrow nullable types" {
     typecheck_source(
       "function inc(x: Int?): Int = if (x != null) x + 1 else 0\nvalue = inc(1)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "function inc(x: Int?): Int = if (x == null) 0 else x + 1\nvalue = inc(1)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "function positive(x: Int?): Boolean = x != null && x > 0\nvalue = positive(1)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: BoolType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: BoolType, }])),
   )
   assert_true(
     typecheck_source(
       "local input: Int? = 1\nvalue: Int = if (input != null) input + 1 else 0",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
 
   guard typecheck_source(
@@ -501,14 +501,14 @@ test "typecheck Pkl nullable postfix operators" {
 
   assert_true(
     typecheck_source("local name: String? = \"hawk\"\nvalue: String = name!!") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: StringType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: StringType, }])),
   )
   assert_true(
     typecheck_source(
       "class Bird { name: String }\nlocal bird: Bird? = new { name = \"hawk\" }\nlabel: String? = bird?.name",
     ) ==
     TypeOk(
-      ObjectType([TypeMember::{ name: "label", typ: NullableType(StringType) }]),
+      ObjectType([TypeMember::{ name: "label", typ: NullableType(StringType), }]),
     ),
   )
   assert_true(
@@ -517,8 +517,8 @@ test "typecheck Pkl nullable postfix operators" {
     ) ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "label", typ: StringType },
-        TypeMember::{ name: "value", typ: IntType },
+        TypeMember::{ name: "label", typ: StringType, },
+        TypeMember::{ name: "value", typ: IntType, },
       ]),
     ),
   )
@@ -554,12 +554,12 @@ test "typecheck Pkl null-safe invocation chains" {
       "local box: Object? = new { f = (x: Int): Int -> x + 1 }\nvalue: Int? = box?.f(1)",
     ) ==
     TypeOk(
-      ObjectType([TypeMember::{ name: "value", typ: NullableType(IntType) }]),
+      ObjectType([TypeMember::{ name: "value", typ: NullableType(IntType), }]),
     ),
   )
   assert_true(
     typecheck_source("value = null?.f()") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: NullType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: NullType, }])),
   )
   assert_true(
     eval_source("value = null?.f()") ==

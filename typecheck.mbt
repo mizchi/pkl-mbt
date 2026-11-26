@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Type {
   IntType
   // PKL-092: Float numeric type. Mixed Int / Float arithmetic widens to
@@ -48,25 +49,28 @@ pub(all) enum Type {
   // type". Accept-any on both sides of `type_accepts`.
   AnyType
   UnknownType
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TypeMember {
   name : String
   typ : Type
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TypeEntry {
   key : Type
   value : Type
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TypecheckResult {
   TypeOk(Type)
   TypeError(Array[Diagnostic])
-} derive(Eq, Debug)
+}
 
 ///|
 priv struct TypeBinding {
@@ -88,10 +92,11 @@ priv struct TypeBinding {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TypeExport {
   name : String
   typ : Type
-} derive(Eq, Debug)
+}
 
 ///|
 fn lookup_type(env : Array[TypeBinding], name : String) -> Type? {
@@ -154,7 +159,7 @@ fn merge_type_members(
   let merged : Array[TypeMember] = []
   for type_member in base {
     match lookup_member_type(overrides, type_member.name) {
-      Some(typ) => merged.push({ name: type_member.name, typ })
+      Some(typ) => merged.push({ name: type_member.name, typ, })
       None => merged.push(type_member)
     }
   }

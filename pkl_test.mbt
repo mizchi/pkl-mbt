@@ -1,4 +1,38 @@
 ///|
+using @pkl {
+  type AnalysisSession,
+  type TypeEntry,
+  type TypeMember,
+  type Value,
+  type ValueEntry,
+  type ValueMember,
+  clear_sandbox_resource_readers,
+  configure_sandbox_allowed_modules,
+  configure_sandbox_module_paths,
+  configure_sandbox_props,
+  configure_sandbox_resource_reader,
+  eval_source,
+  lint_program,
+  parse_source,
+  register_import_glob,
+  register_import_glob_errors,
+  register_read_glob,
+  register_read_resource,
+  register_triple_dot_resolution,
+  render_type,
+  render_value,
+  render_value_as_json,
+  render_value_as_properties,
+  render_value_as_textproto,
+  render_value_as_textproto_fragment,
+  render_value_as_yaml,
+  reset_sandbox_io_cache,
+  sandbox_is_module_allowed,
+  sandbox_module_paths,
+  typecheck_source,
+}
+
+///|
 test "parse source builds a CST-backed program" {
   let parsed = parse_source("1 + 2 * 3")
   inspect(parsed.diagnostics.length(), content="0")
@@ -462,8 +496,8 @@ test "render Pkl listings and mappings as PCF blocks" {
   inspect(
     render_value(
       MappingValue([
-        ValueEntry::{ key: StringValue("hawk"), value: StringValue("forest") },
-        ValueEntry::{ key: StringValue("owl"), value: StringValue("night") },
+        ValueEntry::{ key: StringValue("hawk"), value: StringValue("forest"), },
+        ValueEntry::{ key: StringValue("owl"), value: StringValue("night"), },
       ]),
     ),
     content=(
@@ -636,8 +670,8 @@ test "render Pkl listings and mappings as JSON" {
   inspect(
     render_value_as_json(
       MappingValue([
-        ValueEntry::{ key: StringValue("name"), value: StringValue("pigeon") },
-        ValueEntry::{ key: StringValue("age"), value: IntValue(30) },
+        ValueEntry::{ key: StringValue("name"), value: StringValue("pigeon"), },
+        ValueEntry::{ key: StringValue("age"), value: IntValue(30), },
       ]),
     ),
     content=(
@@ -654,9 +688,9 @@ test "JSON Mapping keys coerce non-string values to strings" {
   inspect(
     render_value_as_json(
       MappingValue([
-        ValueEntry::{ key: IntValue(1), value: StringValue("a") },
-        ValueEntry::{ key: BoolValue(true), value: StringValue("b") },
-        ValueEntry::{ key: NullValue, value: StringValue("c") },
+        ValueEntry::{ key: IntValue(1), value: StringValue("a"), },
+        ValueEntry::{ key: BoolValue(true), value: StringValue("b"), },
+        ValueEntry::{ key: NullValue, value: StringValue("c"), },
       ]),
     ),
     content=(
@@ -898,8 +932,8 @@ test "render Pkl listings and mappings as YAML" {
   inspect(
     render_value_as_yaml(
       MappingValue([
-        ValueEntry::{ key: StringValue("name"), value: StringValue("pigeon") },
-        ValueEntry::{ key: StringValue("age"), value: IntValue(30) },
+        ValueEntry::{ key: StringValue("name"), value: StringValue("pigeon"), },
+        ValueEntry::{ key: StringValue("age"), value: IntValue(30), },
       ]),
     ),
     content=(
@@ -915,9 +949,9 @@ test "YAML Mapping keys preserve scalar key syntax" {
   inspect(
     render_value_as_yaml(
       MappingValue([
-        ValueEntry::{ key: IntValue(1), value: StringValue("a") },
-        ValueEntry::{ key: BoolValue(true), value: StringValue("b") },
-        ValueEntry::{ key: NullValue, value: StringValue("c") },
+        ValueEntry::{ key: IntValue(1), value: StringValue("a"), },
+        ValueEntry::{ key: BoolValue(true), value: StringValue("b"), },
+        ValueEntry::{ key: NullValue, value: StringValue("c"), },
       ]),
     ),
     content=(
@@ -947,8 +981,8 @@ test "YAML renderer quotes Pkl and mapping keys like upstream" {
   inspect(
     render_value_as_yaml(
       MappingValue([
-        ValueEntry::{ key: StringValue("one[two"), value: IntValue(42) },
-        ValueEntry::{ key: StringValue("one,two"), value: IntValue(42) },
+        ValueEntry::{ key: StringValue("one[two"), value: IntValue(42), },
+        ValueEntry::{ key: StringValue("one,two"), value: IntValue(42), },
       ]),
     ),
     content="'one[two': 42\n'one,two': 42\n",
@@ -966,8 +1000,8 @@ test "YAML renderer emits explicit mapping keys when required" {
     ValueMember::{
       name: "entries",
       value: MappingValue([
-        ValueEntry::{ key: StringValue("one\ntwo"), value: IntValue(42) },
-        ValueEntry::{ key: StringValue(long_key), value: IntValue(42) },
+        ValueEntry::{ key: StringValue("one\ntwo"), value: IntValue(42), },
+        ValueEntry::{ key: StringValue(long_key), value: IntValue(42), },
       ]),
       source: None,
       annotations: [],
@@ -1763,8 +1797,8 @@ test "Mapping.length and isEmpty are properties" {
         ValueMember::{
           name: "m",
           value: MappingValue([
-            ValueEntry::{ key: StringValue("a"), value: IntValue(1) },
-            ValueEntry::{ key: StringValue("b"), value: IntValue(2) },
+            ValueEntry::{ key: StringValue("a"), value: IntValue(1), },
+            ValueEntry::{ key: StringValue("b"), value: IntValue(2), },
           ]),
           source: None,
           annotations: [],
@@ -1824,9 +1858,9 @@ test "Mapping.keys projects to Set and values project to Listing" {
         ValueMember::{
           name: "m",
           value: MappingValue([
-            ValueEntry::{ key: StringValue("a"), value: IntValue(1) },
-            ValueEntry::{ key: StringValue("b"), value: IntValue(2) },
-            ValueEntry::{ key: StringValue("c"), value: IntValue(3) },
+            ValueEntry::{ key: StringValue("a"), value: IntValue(1), },
+            ValueEntry::{ key: StringValue("b"), value: IntValue(2), },
+            ValueEntry::{ key: StringValue("c"), value: IntValue(3), },
           ]),
           source: None,
           annotations: [],
@@ -1859,8 +1893,8 @@ test "Mapping.containsKey and getOrNull methods" {
         ValueMember::{
           name: "m",
           value: MappingValue([
-            ValueEntry::{ key: StringValue("a"), value: IntValue(1) },
-            ValueEntry::{ key: StringValue("b"), value: IntValue(2) },
+            ValueEntry::{ key: StringValue("a"), value: IntValue(1), },
+            ValueEntry::{ key: StringValue("b"), value: IntValue(2), },
           ]),
           source: None,
           annotations: [],
@@ -1906,9 +1940,9 @@ test "Mapping.fold reduces with (acc, key, value) callback" {
         ValueMember::{
           name: "m",
           value: MappingValue([
-            ValueEntry::{ key: StringValue("a"), value: IntValue(1) },
-            ValueEntry::{ key: StringValue("b"), value: IntValue(2) },
-            ValueEntry::{ key: StringValue("c"), value: IntValue(3) },
+            ValueEntry::{ key: StringValue("a"), value: IntValue(1), },
+            ValueEntry::{ key: StringValue("b"), value: IntValue(2), },
+            ValueEntry::{ key: StringValue("c"), value: IntValue(3), },
           ]),
           source: None,
           annotations: [],
@@ -1954,9 +1988,9 @@ test "Mapping builtins chain through Listing pipelines" {
         ValueMember::{
           name: "m",
           value: MappingValue([
-            ValueEntry::{ key: StringValue("a"), value: IntValue(1) },
-            ValueEntry::{ key: StringValue("b"), value: IntValue(2) },
-            ValueEntry::{ key: StringValue("c"), value: IntValue(3) },
+            ValueEntry::{ key: StringValue("a"), value: IntValue(1), },
+            ValueEntry::{ key: StringValue("b"), value: IntValue(2), },
+            ValueEntry::{ key: StringValue("c"), value: IntValue(3), },
           ]),
           source: None,
           annotations: [],

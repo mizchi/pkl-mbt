@@ -453,7 +453,7 @@ fn eval_callable_argument_type_rejection_message(
         module_name_from_cache(cache),
       )
       Some(
-        "Expected value of type `\{diag_name}`, but got type `\{actual}`. Value: \{render_pcf_value_inline(value)}",
+        "Expected value of type `\{diag_name}`, but got type `\{actual}`. Value: \{render_pcf_value_inline(value, class_label=actual)}",
       )
     }
     None => None
@@ -485,7 +485,7 @@ fn push_module_metadata_from_cache(
     ] {
     if lookup_value(call_cache, name) is None {
       match lookup_value(caller_cache, name) {
-        Some(v) => call_cache.push({ name, value: v })
+        Some(v) => call_cache.push({ name, value: v, })
         None => ()
       }
     }
@@ -506,7 +506,7 @@ fn push_class_default_scope_from_cache(
   }
   match marker {
     Some(value) =>
-      call_cache.push({ name: "@__class_default_call_scope", value })
+      call_cache.push({ name: "@__class_default_call_scope", value, })
     None => ()
   }
 }
@@ -682,7 +682,7 @@ fn eval_callable_runtime_constraint_message(
     for b in captured_env {
       pred_env.push(b)
     }
-    pred_env.push({ name: "this", value })
+    pred_env.push({ name: "this", value, })
     // Implicit-receiver bareword resolution: when the value is an
     // ObjectValue, hoist its visible members so `length` / `name`
     // etc. resolve directly. Scalar values rely on
@@ -692,7 +692,7 @@ fn eval_callable_runtime_constraint_message(
       ObjectValue(members) =>
         for m in members {
           if !is_invisible_member_name(m.name) {
-            pred_env.push({ name: m.name, value: m.value })
+            pred_env.push({ name: m.name, value: m.value, })
           }
         }
       _ => ()
@@ -728,7 +728,7 @@ fn eval_callable_runtime_constraint_message(
                         nested_base, target_value, class_env, declarations,
                       ) {
                       let nested_env = copy_value_bindings(captured_env)
-                      nested_env.push({ name: "this", value: target_value })
+                      nested_env.push({ name: "this", value: target_value, })
                       let nested_diags : Array[Diagnostic] = []
                       eval_expr_with_bindings(
                         nested_target_expr, bindings, nested_env, class_env, captured_env,
@@ -793,7 +793,7 @@ fn eval_callable_runtime_constraint_message(
 /// messages can quote the rejected value. The wrapper keeps the call
 /// sites concise — the `Value: <text>` segment is a recurring shape
 /// in Apple Pkl's constraint / type-mismatch wording.
-fn render_pcf_value_inline(value : Value) -> String {
+fn render_pcf_value_inline(value : Value, class_label? : String) -> String {
   let buf = StringBuilder()
   match value {
     ObjectValue(members) =>
@@ -803,7 +803,12 @@ fn render_pcf_value_inline(value : Value) -> String {
       // `new <Class> { ... }` for both Dynamic and user classes
       // (lambdas/pipeOperator's diagnostic for `Person`).
       match find_object_class_tag(members) {
-        Some(class_name) => render_pcf_class_inline(class_name, members, buf)
+        Some(class_name) =>
+          render_pcf_class_inline(
+            class_label.unwrap_or(class_name),
+            members,
+            buf,
+          )
         None => render_pcf_inline(value, 0, false, buf)
       }
     _ => render_pcf_inline(value, 0, false, buf)
@@ -1087,7 +1092,7 @@ fn eval_callable_return_rejection_message(
           module_name_from_cache(cache),
         )
         Some(
-          "Expected value of type `\{diag_name}`, but got type `\{actual}`. Value: \{render_pcf_value_inline(value)}",
+          "Expected value of type `\{diag_name}`, but got type `\{actual}`. Value: \{render_pcf_value_inline(value, class_label=actual)}",
         )
       } else {
         // PKL-148ae: Apple Pkl's return-side constraint diagnostic
@@ -1307,7 +1312,7 @@ fn eval_lambda_application(
         None => ()
       }
     }
-    call_cache.push({ name: parameters[i].name, value: argument_value })
+    call_cache.push({ name: parameters[i].name, value: argument_value, })
   }
   match body {
     LambdaExpr(lambda_parameters, lambda_body, lambda_return_type_name) =>
@@ -1541,7 +1546,7 @@ fn apply_function_value(
             None => ()
           }
         }
-        call_cache.push({ name: parameters[i].name, value: argument_value })
+        call_cache.push({ name: parameters[i].name, value: argument_value, })
       }
       // PKL-148d: a lambda's body sees its captured_env + parameters
       // (both in `call_cache`) plus the module-level bindings; the
@@ -2114,7 +2119,7 @@ fn eval_callable_call(
           resolve_import,
         ) {
         Some(
-          FunctionValue(parameters, body, return_type_name, captured_env, id)
+          FunctionValue(parameters, body, return_type_name, captured_env, id),
         ) =>
           match method_name {
             "apply" =>
@@ -2236,7 +2241,7 @@ fn eval_callable_call(
             if arguments.length() != 1 {
               diagnostics.push(
                 diag(
-                  "Expected 1 function arguments but got \{arguments.length()}.",
+                  "Expected 1 function argument but got \{arguments.length()}.",
                 ),
               )
               return None

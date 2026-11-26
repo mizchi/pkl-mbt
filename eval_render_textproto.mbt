@@ -48,7 +48,7 @@ pub fn render_value_as_protobuf_fragment(
 ///|
 fn render_textproto_value(
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -82,7 +82,7 @@ fn render_textproto_value(
 ///|
 fn render_textproto_members(
   members : Array[ValueMember],
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -101,7 +101,7 @@ fn render_textproto_members(
 fn render_textproto_field(
   name : String,
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -126,7 +126,7 @@ fn render_textproto_field(
 fn render_textproto_single_field(
   name : String,
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -177,7 +177,7 @@ fn render_textproto_single_field(
 fn render_textproto_elements_as_fields(
   name : String,
   elements : Array[Value],
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -196,7 +196,7 @@ fn render_textproto_elements_as_fields(
 fn render_textproto_entries_as_fields(
   name : String,
   entries : Array[ValueEntry],
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -234,7 +234,7 @@ fn render_textproto_entries_as_fields(
 fn render_textproto_wrapped_collection_field(
   name : String,
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -304,7 +304,7 @@ fn textproto_collection_is_empty(value : Value) -> Bool {
 ///|
 fn render_textproto_duration_body(
   value : Value,
-  level : Int,
+  level : Int32,
   indent_text : String,
   buf : StringBuilder,
 ) -> Unit {
@@ -436,7 +436,7 @@ fn protobuf_annotation_string_field(
 ///|
 fn write_textproto_indent(
   buf : StringBuilder,
-  level : Int,
+  level : Int32,
   indent_text : String,
 ) -> Unit {
   for i = 0; i < level; i = i + 1 {

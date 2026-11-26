@@ -1,5 +1,5 @@
 ///|
-fn eval_thunk_force_count_for_test(cell : EvalThunkCell) -> Int {
+fn eval_thunk_force_count_for_test(cell : EvalThunkCell) -> Int32 {
   cell.force_count.val
 }
 
@@ -39,7 +39,7 @@ fn object_property_thunk_for_test(
 
 ///|
 test "PKL-161: rejected thunk memoizes its failure" {
-  let computation_count : Ref[Int] = { val: 0 }
+  let computation_count : Ref[Int32] = { val: 0, }
   let cell = reserve_eval_thunk("pkl161Rejected")
   initialize_eval_thunk(cell, fn() {
     computation_count.val = computation_count.val + 1
@@ -280,7 +280,7 @@ test "PKL-165: XML root thunk is forced before structural dispatch" {
 
 ///|
 test "PKL-166: thunk handle owns state and releases its computation" {
-  let computation_count : Ref[Int] = { val: 0 }
+  let computation_count : Ref[Int32] = { val: 0, }
   let thunk = reserve_eval_thunk("pkl166Owned")
   initialize_eval_thunk(thunk, fn() {
     computation_count.val = computation_count.val + 1
@@ -368,7 +368,7 @@ test "PKL-161: function equality does not traverse a cyclic thunk environment" {
   let function = FunctionValue([], NullLiteral, None, captured, 161)
   let cell = reserve_eval_thunk("pkl161FunctionCycle")
   initialize_eval_thunk(cell, fn() { ThunkOk(function) })
-  captured.push({ name: "self", value: ThunkValue(cell) })
+  captured.push({ name: "self", value: ThunkValue(cell), })
   inspect(values_equal(function, function), content="true")
   inspect(
     values_equal(function, FunctionValue([], NullLiteral, None, captured, 162)),

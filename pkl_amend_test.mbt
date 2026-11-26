@@ -330,8 +330,8 @@ test "analysis session resolves import expressions" {
     session.typecheck_path("main.pkl") ==
     TypeOk(
       ObjectType([
-        TypeMember::{ name: "libFoo", typ: IntType },
-        TypeMember::{ name: "libBar", typ: IntType },
+        TypeMember::{ name: "libFoo", typ: IntType, },
+        TypeMember::{ name: "libBar", typ: IntType, },
       ]),
     ),
   )
@@ -460,7 +460,7 @@ test "parse Pkl const function declarations" {
   inspect(function_decl.parameters[0].name, content="n")
   assert_true(
     typecheck_source(source) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     eval_source(source) ==
@@ -1599,13 +1599,13 @@ test "typecheck Pkl callable parameter and return annotations" {
     typecheck_source(
       "function add(x: Int, y: Int): Int = x + y\nvalue = add(1, 2)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "local stringify = (x: String): String -> x\nvalue = stringify(\"hawk\")",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: StringType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: StringType, }])),
   )
 
   guard typecheck_source(
@@ -1635,7 +1635,7 @@ test "typecheck rejects constrained Pkl callable return bodies" {
     typecheck_source(
       "function good(): Int(isBetween(0, 10)) = 1\nvalue = good()",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "function bad(): Int(isBetween(0, 10)) = 11\nvalue = bad()",
@@ -1669,7 +1669,7 @@ test "typecheck rejects user-defined constrained Pkl callable return bodies" {
     typecheck_source(
       "const function above(n) = (x) -> x > n\nfunction good(): Int(above(5)) = 6\nvalue = good()",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "const function above(n) = (x) -> x > n\nfunction bad(): Int(above(5)) = 1\nvalue = bad()",
@@ -1703,7 +1703,7 @@ test "enforce Pkl constrained function parameter annotations" {
     typecheck_source(
       "function accept(n: Int(isBetween(0, 10))): Int = n\nvalue = accept(3)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "function accept(n: Int(isBetween(0, 10))): Int = n\nvalue = accept(11)",
@@ -1764,7 +1764,7 @@ test "typecheck Pkl constrained callable signature metadata" {
     typecheck_source(
       "function accept(n: Int(isBetween(0, 10))): Int = n\nlocal f = accept\nvalue = f(3)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "function accept(n: Int(isBetween(0, 10))): Int = n\nlocal f = accept\nvalue = f(11)",
@@ -1798,7 +1798,7 @@ test "typecheck Pkl constrained higher-order callable metadata" {
     typecheck_source(
       "function apply(f, n): Int = f(n)\nfunction accept(n: Int(isBetween(0, 10))): Int = n\nvalue = apply(accept, 3)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "function apply(f, n): Int = f(n)\nfunction accept(n: Int(isBetween(0, 10))): Int = n\nvalue = apply(accept, 11)",
@@ -1834,13 +1834,13 @@ test "typecheck Pkl constrained type annotations" {
   )
   assert_true(
     typecheck_source("value: Int(isBetween(0, 10)) = 3") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source(
       "function id(n: Int(this.isBetween(0, 10))): Int(this.isBetween(0, 10)) = n\nvalue = id(3)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source("value: Int(isBetween(0, 10)) = \"hawk\"")
     is TypeError(diagnostics) else {
@@ -1858,7 +1858,7 @@ test "preserve Pkl constrained typealias metadata" {
     typecheck_source(
       "typealias Small = Int(isBetween(0, 10))\nvalue: Small = 3",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard typecheck_source(
       "typealias Small = Int(isBetween(0, 10))\nvalue: Small = 11",
@@ -1936,11 +1936,11 @@ test "evaluate Pkl constrained typealias object member annotations" {
 test "support additional Pkl numeric constraint predicates" {
   assert_true(
     typecheck_source("value: Int(isPositive) = 3") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   assert_true(
     typecheck_source("value: Int(isPositive) = 0") ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
   guard eval_source("value: Int(this.isGreaterThan(5)) = 5")
     is EvalError(greater_diagnostics) else {

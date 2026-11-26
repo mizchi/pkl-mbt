@@ -19,14 +19,14 @@ test "analysis typecheck ignores unrelated source changes" {
 
   assert_true(
     session.typecheck_path("main.pkl") ==
-    TypeOk(ObjectType([TypeMember::{ name: "answer", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "answer", typ: IntType, }])),
   )
 
   session.reset_stats()
   session.set_source("unused.pkl", "value = true")
   assert_true(
     session.typecheck_path("main.pkl") ==
-    TypeOk(ObjectType([TypeMember::{ name: "answer", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "answer", typ: IntType, }])),
   )
   let stats = session.stats()
   inspect(stats.parse_count, content="0")
@@ -46,7 +46,7 @@ test "analysis typecheck backdates unchanged dependency types" {
   session.set_source("base.pkl", "value = 2")
   assert_true(
     session.typecheck_path("main.pkl") ==
-    TypeOk(ObjectType([TypeMember::{ name: "answer", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "answer", typ: IntType, }])),
   )
   let stats_after_same_type = session.stats()
   inspect(stats_after_same_type.parse_count, content="1")
@@ -150,7 +150,9 @@ test "member name matching accepts every visibility form without allocating" {
   // `@error$` is a separate namespace: the old comparison never matched it.
   assert_false(member_name_matches_any_visibility("@error$x", "x"))
   // Doubly-prefixed storage names answer to their prefixed bare form.
-  assert_true(member_name_matches_any_visibility("@hidden$@hidden$x", "@hidden$x"))
+  assert_true(
+    member_name_matches_any_visibility("@hidden$@hidden$x", "@hidden$x"),
+  )
   assert_true(member_name_matches_any_visibility("@hidden$x", "@hidden$x"))
   // Empty and single-character edges.
   assert_false(member_name_matches_any_visibility("", "x"))
@@ -183,22 +185,33 @@ test "module snapshot member name prefers inherited hidden storage" {
     },
   ]
   let parent_members : Array[ValueMember] = [
-    { name: "@hidden$inherited", value: NullValue, source: None, annotations: [] },
-    { name: "@local$scoped", value: NullValue, source: None, annotations: [] },
-    { name: "visible", value: NullValue, source: None, annotations: [] },
+    {
+      name: "@hidden$inherited",
+      value: NullValue,
+      source: None,
+      annotations: [],
+    },
+    { name: "@local$scoped", value: NullValue, source: None, annotations: [], },
+    { name: "visible", value: NullValue, source: None, annotations: [], },
   ]
   let index = build_module_binding_index(bindings, Some(parent_members))
   // Declared `hidden` in this module.
   assert_eq(module_snapshot_member_name("secret", index), "@hidden$secret")
   // `hidden` / `local` inherited from the amended parent.
-  assert_eq(module_snapshot_member_name("inherited", index), "@hidden$inherited")
+  assert_eq(
+    module_snapshot_member_name("inherited", index),
+    "@hidden$inherited",
+  )
   assert_eq(module_snapshot_member_name("scoped", index), "@local$scoped")
   // Ordinary properties keep their bare name.
   assert_eq(module_snapshot_member_name("plain", index), "plain")
   assert_eq(module_snapshot_member_name("visible", index), "visible")
   assert_eq(module_snapshot_member_name("absent", index), "absent")
   // Already-invisible names pass through untouched.
-  assert_eq(module_snapshot_member_name("@hidden$secret", index), "@hidden$secret")
+  assert_eq(
+    module_snapshot_member_name("@hidden$secret", index),
+    "@hidden$secret",
+  )
 }
 
 ///|
@@ -250,15 +263,15 @@ test "repeat does not truncate its count to 32 bits" {
 /// while members are being evaluated.
 test "the value-binding name set matches the scan it replaces, and sees growth" {
   let bindings : Array[ValueBinding] = [
-    { name: "plain", value: NullValue },
-    { name: "@hidden$secret", value: NullValue },
-    { name: "@local$scoped", value: NullValue },
-    { name: "@error$broken", value: NullValue },
+    { name: "plain", value: NullValue, },
+    { name: "@hidden$secret", value: NullValue, },
+    { name: "@local$scoped", value: NullValue, },
+    { name: "@error$broken", value: NullValue, },
   ]
   let names = ValueBindingNames::of(bindings)
   let probes = [
-    "plain", "secret", "scoped", "broken", "@hidden$secret", "@local$scoped",
-    "@error$broken", "absent", "", "@hidden$plain",
+    "plain", "secret", "scoped", "broken", "@hidden$secret", "@local$scoped", "@error$broken",
+    "absent", "", "@hidden$plain",
   ]
   for probe in probes {
     assert_eq(
@@ -268,14 +281,14 @@ test "the value-binding name set matches the scan it replaces, and sees growth" 
   }
   // A binding appended after the first query must still be found.
   assert_false(names.contains("late"))
-  bindings.push({ name: "late", value: NullValue })
+  bindings.push({ name: "late", value: NullValue, })
   assert_true(names.contains("late"))
   assert_eq(
     names.contains("late"),
     value_bindings_contain_exact_name(bindings, "late"),
   )
   // And a prefixed one appended later answers to its bare name too.
-  bindings.push({ name: "@hidden$later", value: NullValue })
+  bindings.push({ name: "@hidden$later", value: NullValue, })
   assert_true(names.contains("later"))
   assert_eq(
     names.contains("later"),

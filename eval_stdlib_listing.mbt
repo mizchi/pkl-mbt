@@ -386,7 +386,7 @@ fn eval_listing_property(
 }
 
 ///|
-fn incomparable_value_ordering_sentinel() -> Int {
+fn incomparable_value_ordering_sentinel() -> Int32 {
   -2
 }
 
@@ -396,7 +396,7 @@ fn incomparable_value_ordering_sentinel() -> Int {
 /// bail. Only the comparable scalars Apple Pkl supports for min / max
 /// (Int / Float / String / Duration / DataSize) are handled; anything
 /// else is treated as "incomparable" and bails.
-fn compare_values(a : Value, b : Value) -> Int {
+fn compare_values(a : Value, b : Value) -> Int32 {
   match (a, b) {
     (IntValue(x), IntValue(y)) => if x < y { -1 } else if x > y { 1 } else { 0 }
     (FloatValue(x), FloatValue(y)) =>
@@ -466,7 +466,11 @@ fn pkl_collection_return_type_message(value : Value) -> String {
 }
 
 ///|
-fn list_slice(elements : Array[Value], start : Int, end : Int) -> Array[Value] {
+fn list_slice(
+  elements : Array[Value],
+  start : Int32,
+  end : Int32,
+) -> Array[Value] {
   let out : Array[Value] = []
   for i = start; i < end; i = i + 1 {
     out.push(elements[i])
@@ -477,8 +481,8 @@ fn list_slice(elements : Array[Value], start : Int, end : Int) -> Array[Value] {
 ///|
 fn collection_index_range_message(
   index : Int64,
-  lower : Int,
-  upper : Int,
+  lower : Int32,
+  upper : Int32,
   elements : Array[Value],
 ) -> String {
   "Element index `\{index}` is out of range `\{lower}`..`\{upper}`. Collection: \{render_pcf_value_inline(ListValue(elements))}"
@@ -901,7 +905,13 @@ fn eval_listing_method(
                     buf.write_string(value_to_string_for_join(value))
                   None => return None
                 }
-              value => buf.write_string(value_to_string_for_join(value))
+              value =>
+                buf.write_string(
+                  dispatch_value_to_string(
+                    value, bindings, env, class_env, cache, stack, declarations,
+                    diagnostics, resolve_import,
+                  ),
+                )
             }
           }
           Some(StringValue(buf.to_string()))
@@ -1077,7 +1087,7 @@ fn eval_listing_method(
             Some(v) => v
             None => return None
           }
-          entries.push({ key, value })
+          entries.push({ key, value, })
         }
         Some(MapValue(entries))
       } else {
@@ -1403,13 +1413,13 @@ fn eval_listing_method(
         method_name == "findIndexOrNull"
       let mut found = -1
       let range = if walk_forward {
-        let r : Array[Int] = []
+        let r : Array[Int32] = []
         for i = 0; i < elements.length(); i = i + 1 {
           r.push(i)
         }
         r
       } else {
-        let r : Array[Int] = []
+        let r : Array[Int32] = []
         let mut i = elements.length() - 1
         while i >= 0 {
           r.push(i)
@@ -1488,7 +1498,7 @@ fn eval_listing_method(
           None => return None
         }
       }
-      let indexed : Array[(Int, Value)] = []
+      let indexed : Array[(Int32, Value)] = []
       for i = 0; i < elements.length(); i = i + 1 {
         indexed.push((i, keys[i]))
       }
@@ -2160,7 +2170,7 @@ fn eval_listing_method(
               ListValue(xs) => {
                 let grouped : Array[Value] = xs[:].to_owned()
                 grouped.push(element)
-                entries[i] = { key: entries[i].key, value: ListValue(grouped) }
+                entries[i] = { key: entries[i].key, value: ListValue(grouped), }
               }
               _ => ()
             }
@@ -2169,7 +2179,7 @@ fn eval_listing_method(
           }
         }
         if !found {
-          entries.push({ key, value: ListValue([element]) })
+          entries.push({ key, value: ListValue([element]), })
         }
       }
       Some(MapValue(entries))

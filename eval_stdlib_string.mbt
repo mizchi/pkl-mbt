@@ -149,7 +149,12 @@ fn eval_string_property(
 }
 
 ///|
-fn pad_string(s : String, width : Int, pad : String, at_start : Bool) -> String {
+fn pad_string(
+  s : String,
+  width : Int32,
+  pad : String,
+  at_start : Bool,
+) -> String {
   let current = s.char_length()
   if current >= width || pad.char_length() == 0 {
     return s
@@ -193,7 +198,11 @@ fn list_string_chars(s : String) -> Array[String] {
 }
 
 ///|
-fn string_from_chars(chars : Array[String], start : Int, end : Int) -> String {
+fn string_from_chars(
+  chars : Array[String],
+  start : Int32,
+  end : Int32,
+) -> String {
   let buf = StringBuilder()
   for i = start; i < end; i = i + 1 {
     buf.write_string(chars[i])
@@ -202,7 +211,7 @@ fn string_from_chars(chars : Array[String], start : Int, end : Int) -> String {
 }
 
 ///|
-fn byte_index_to_char_index(s : String, byte_index : Int) -> Int {
+fn byte_index_to_char_index(s : String, byte_index : Int32) -> Int32 {
   let mut char_index = 0
   let mut seen_bytes = 0
   for ch in s.iter() {
@@ -216,7 +225,7 @@ fn byte_index_to_char_index(s : String, byte_index : Int) -> Int {
 }
 
 ///|
-fn byte_from_int(n : Int) -> Byte {
+fn byte_from_int(n : Int32) -> Byte {
   n.to_byte()
 }
 
@@ -349,7 +358,7 @@ fn eval_string_method(
         IntValue(idx64) => {
           let idx = idx64.to_int()
           let mut count = 0
-          let mut found : Int? = None
+          let mut found : Int32? = None
           for c in s.iter() {
             if count == idx {
               found = Some(c.to_int())
@@ -513,7 +522,7 @@ fn eval_string_method(
           }
           let mut rest = s
           let mut offset = 0
-          let mut found : Int? = None
+          let mut found : Int32? = None
           while rest.length() > 0 {
             match re.match_(rest) {
               Some(m) =>
@@ -1512,7 +1521,7 @@ fn capitalize_first(s : String, upper : Bool) -> String {
 }
 
 ///|
-fn first_code_point(s : String) -> Int? {
+fn first_code_point(s : String) -> Int32? {
   for ch in s.iter() {
     return Some(ch.to_int())
   }
@@ -1520,12 +1529,12 @@ fn first_code_point(s : String) -> Int? {
 }
 
 ///|
-fn string_from_code_point(cp : Int) -> String {
+fn string_from_code_point(cp : Int32) -> String {
   String::from_array([cp.unsafe_to_char()][:])
 }
 
 ///|
-fn latin1_upper_code_point(cp : Int) -> Int? {
+fn latin1_upper_code_point(cp : Int32) -> Int32? {
   if (cp >= 0x00e0 && cp <= 0x00f6 && cp != 0x00f7) ||
     (cp >= 0x00f8 && cp <= 0x00fe) {
     Some(cp - 0x20)
@@ -1537,7 +1546,7 @@ fn latin1_upper_code_point(cp : Int) -> Int? {
 }
 
 ///|
-fn latin1_lower_code_point(cp : Int) -> Int? {
+fn latin1_lower_code_point(cp : Int32) -> Int32? {
   if (cp >= 0x00c0 && cp <= 0x00d6 && cp != 0x00d7) ||
     (cp >= 0x00d8 && cp <= 0x00de) {
     Some(cp + 0x20)
@@ -1657,7 +1666,7 @@ fn regex_match_to_value(
       source: None,
       annotations: [],
     },
-    { name: "groups", value: ListValue(groups), source: None, annotations: [] },
+    { name: "groups", value: ListValue(groups), source: None, annotations: [], },
   ])
 }
 
@@ -1746,7 +1755,7 @@ fn regex_replace_with_groups(
   mode : String,
   diagnostics : Array[Diagnostic],
 ) -> Value? {
-  let matches : Array[(Int, Int, String)] = []
+  let matches : Array[(Int32, Int32, String)] = []
   let mut rest = input
   let mut offset = 0
   while rest.length() > 0 {
@@ -1787,7 +1796,7 @@ fn regex_replace_with_groups(
   if matches.length() == 0 {
     return Some(StringValue(input))
   }
-  let selected : Array[(Int, Int, String)] = []
+  let selected : Array[(Int32, Int32, String)] = []
   if mode == "last" {
     selected.push(matches[matches.length() - 1])
   } else if mode == "first" {
@@ -1828,7 +1837,7 @@ fn string_replace_mapped(
   if needle.length() == 0 {
     return Some(StringValue(input))
   }
-  let matches : Array[(Int, Int, String)] = []
+  let matches : Array[(Int32, Int32, String)] = []
   let mut start = 0
   while start <= input.length() {
     match
@@ -1872,7 +1881,7 @@ fn string_replace_mapped(
   if matches.length() == 0 {
     return Some(StringValue(input))
   }
-  let selected : Array[(Int, Int, String)] = []
+  let selected : Array[(Int32, Int32, String)] = []
   if mode == "last" {
     selected.push(matches[matches.length() - 1])
   } else {

@@ -290,7 +290,7 @@ fn constrained_type_base_text(name : String) -> String? {
 }
 
 ///|
-fn constrained_type_suffix_is_balanced(name : String, start : Int) -> Bool {
+fn constrained_type_suffix_is_balanced(name : String, start : Int32) -> Bool {
   let mut parens = 0
   let mut brackets = 0
   let mut angles = 0
@@ -414,7 +414,7 @@ fn type_from_annotation(name : String, type_env : Array[TypeBinding]) -> Type? {
           type_from_annotation(parts[1], type_env),
         ) {
         (Some(key), Some(value)) =>
-          return Some(MappingType([TypeEntry::{ key, value }]))
+          return Some(MappingType([TypeEntry::{ key, value, }]))
         _ => return None
       }
     }
@@ -446,7 +446,7 @@ fn type_from_annotation(name : String, type_env : Array[TypeBinding]) -> Type? {
           type_from_annotation(parts[1], type_env),
         ) {
         (Some(key), Some(value)) =>
-          return Some(MapType([TypeEntry::{ key, value }]))
+          return Some(MapType([TypeEntry::{ key, value, }]))
         _ => return None
       }
     }
@@ -606,7 +606,7 @@ fn substitute_typealias_target_text(
 fn constrained_type_source_name_with_depth(
   name : String,
   type_env : Array[TypeBinding],
-  depth : Int,
+  depth : Int32,
 ) -> String? {
   if depth > 8 {
     return None
@@ -703,7 +703,7 @@ fn typecheck_class_property_annotation_with_depth(
   declarations : Array[Declaration],
   class_name : String,
   property_name : String,
-  depth : Int,
+  depth : Int32,
 ) -> String? {
   if depth > 8 {
     return None

@@ -2,66 +2,66 @@
 // Pkl's binary value encoding is MessagePack with small tagged arrays for
 // values that MessagePack cannot represent directly. The tag values mirror
 // Apple Pkl's PklBinaryCode enum.
-let pklbinary_object_code : Int = 0x01
+let pklbinary_object_code : Int32 = 0x01
 
 ///|
-let pklbinary_map_code : Int = 0x02
+let pklbinary_map_code : Int32 = 0x02
 
 ///|
-let pklbinary_mapping_code : Int = 0x03
+let pklbinary_mapping_code : Int32 = 0x03
 
 ///|
-let pklbinary_list_code : Int = 0x04
+let pklbinary_list_code : Int32 = 0x04
 
 ///|
-let pklbinary_listing_code : Int = 0x05
+let pklbinary_listing_code : Int32 = 0x05
 
 ///|
-let pklbinary_set_code : Int = 0x06
+let pklbinary_set_code : Int32 = 0x06
 
 ///|
-let pklbinary_duration_code : Int = 0x07
+let pklbinary_duration_code : Int32 = 0x07
 
 ///|
-let pklbinary_datasize_code : Int = 0x08
+let pklbinary_datasize_code : Int32 = 0x08
 
 ///|
-let pklbinary_pair_code : Int = 0x09
+let pklbinary_pair_code : Int32 = 0x09
 
 ///|
-let pklbinary_intseq_code : Int = 0x0a
+let pklbinary_intseq_code : Int32 = 0x0a
 
 ///|
-let pklbinary_regex_code : Int = 0x0b
+let pklbinary_regex_code : Int32 = 0x0b
 
 ///|
-let pklbinary_class_code : Int = 0x0c
+let pklbinary_class_code : Int32 = 0x0c
 
 ///|
-let pklbinary_typealias_code : Int = 0x0d
+let pklbinary_typealias_code : Int32 = 0x0d
 
 ///|
-let pklbinary_function_code : Int = 0x0e
+let pklbinary_function_code : Int32 = 0x0e
 
 ///|
-let pklbinary_bytes_code : Int = 0x0f
+let pklbinary_bytes_code : Int32 = 0x0f
 
 ///|
-let pklbinary_property_code : Int = 0x10
+let pklbinary_property_code : Int32 = 0x10
 
 ///|
-let pklbinary_entry_code : Int = 0x11
+let pklbinary_entry_code : Int32 = 0x11
 
 ///|
-let pklbinary_element_code : Int = 0x12
+let pklbinary_element_code : Int32 = 0x12
 
 ///|
-fn pklbinary_write_u8(buf : @buffer.Buffer, value : Int) -> Unit {
+fn pklbinary_write_u8(buf : @buffer.Buffer, value : Int32) -> Unit {
   buf.write_byte(value.to_byte())
 }
 
 ///|
-fn pklbinary_write_array_header(buf : @buffer.Buffer, length : Int) -> Unit {
+fn pklbinary_write_array_header(buf : @buffer.Buffer, length : Int32) -> Unit {
   if length <= 15 {
     pklbinary_write_u8(buf, 0x90 | length)
   } else if length <= 0xffff {
@@ -74,7 +74,7 @@ fn pklbinary_write_array_header(buf : @buffer.Buffer, length : Int) -> Unit {
 }
 
 ///|
-fn pklbinary_write_map_header(buf : @buffer.Buffer, length : Int) -> Unit {
+fn pklbinary_write_map_header(buf : @buffer.Buffer, length : Int32) -> Unit {
   if length <= 15 {
     pklbinary_write_u8(buf, 0x80 | length)
   } else if length <= 0xffff {
@@ -137,7 +137,7 @@ fn pklbinary_write_string(buf : @buffer.Buffer, value : String) -> Unit {
     pklbinary_write_u8(buf, 0xdb)
     buf.write_uint_be(length.reinterpret_as_uint())
   }
-  buf.write_bytes(encoded[:])
+  buf.write_bytesview(encoded[:])
 }
 
 ///|
@@ -153,14 +153,14 @@ fn pklbinary_write_binary(buf : @buffer.Buffer, bytes : Bytes) -> Unit {
     pklbinary_write_u8(buf, 0xc6)
     buf.write_uint_be(length.reinterpret_as_uint())
   }
-  buf.write_bytes(bytes[:])
+  buf.write_bytesview(bytes[:])
 }
 
 ///|
 fn pklbinary_write_tagged_list_header(
   buf : @buffer.Buffer,
-  code : Int,
-  payload_length : Int,
+  code : Int32,
+  payload_length : Int32,
 ) -> Unit {
   pklbinary_write_array_header(buf, payload_length + 1)
   pklbinary_write_int(buf, code.to_int64())
@@ -284,7 +284,7 @@ fn pklbinary_visible_object_members(
       source: None,
       annotations: [],
     },
-    { name: "indent", value: StringValue("  "), source: None, annotations: [] },
+    { name: "indent", value: StringValue("  "), source: None, annotations: [], },
     {
       name: "omitNullProperties",
       value: BoolValue(false),
@@ -469,8 +469,8 @@ pub fn render_value_as_pklbinary_with_module(
   module_uri : String,
 ) -> Bytes {
   let cache : Array[ValueBinding] = [
-    { name: "@__module_name", value: StringValue(module_name) },
-    { name: "@__module_path", value: StringValue(module_uri) },
+    { name: "@__module_name", value: StringValue(module_name), },
+    { name: "@__module_path", value: StringValue(module_uri), },
   ]
   render_value_as_pklbinary_with_cache(value, cache)
 }

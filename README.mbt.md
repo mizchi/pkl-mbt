@@ -1,6 +1,6 @@
 # mizchi/pkl
 
-Pure-MoonBit parser, typechecker, evaluator, and renderer for Apple's [Pkl](https://pkl-lang.org/) language. Builds clean on all four MoonBit targets (`native`, `js`, `wasm`, `wasm-gc`); the `@pkl` surface is pure (no IO, no async) so an embedder running in a wasm sandbox can depend on it directly. The `cmd/mpkl` package includes a Marketplace `SKILL.md` and a `moon runwasm` entry for parse, check, eval, and format workflows over inline source or local files with relative imports and cache-backed `package://` modules.
+Pure-MoonBit parser, typechecker, evaluator, and renderer for Apple's [Pkl](https://pkl-lang.org/) language. Builds clean on all four MoonBit targets (`native`, `js`, `wasm`, `wasm-gc`); the `@pkl` surface is pure (no IO, no async) so an embedder running in a wasm sandbox can depend on it directly. The `cmd/mpkl` package includes a Marketplace `SKILL.md` and a Wasm entry runnable through `moonx` for parse, check, eval, and format workflows over inline source or local files with relative imports and cache-backed `package://` modules.
 
 The CLI lives in [`cmd/mpkl`](https://github.com/mizchi/pkl-mbt/tree/main/cmd/mpkl) (`mpkl parse|check|eval|test|format|analyze|codegen`). See the [repository README](https://github.com/mizchi/pkl-mbt) for install / usage / benchmarks against Apple Pkl.
 
@@ -21,7 +21,7 @@ Sandbox configuration (`configure_sandbox_*` / `register_*`): module allowlist, 
 
 ## Status
 
-The release gate passes its curated Apple Pkl 0.32.1 LanguageSnippetTests across the advertised renderers (PCF, JSON, YAML, properties, plist, textproto, XML, Jsonnet). Coverage of the broader PCF test surface is 416 / 416 (100.0%) by gold-match; see the repository's `TODO.md` for the remaining NOGOLD and release work.
+The Apple Pkl 0.32.1 release baseline matched all 416 PCF reference fixtures. The 0.33.1 submodule currently has 426 / 476 PCF gold matches (89.5%). [Tracking issue #45](https://github.com/mizchi/pkl-mbt/issues/45)
 
 Known gaps for embedded callers:
 
@@ -32,4 +32,4 @@ Known gaps for embedded callers:
 
 ## Versioning
 
-This is `0.7.0`. Pre-1.0 minor bumps may break the public surface — semver promises kick in at `1.0.0`.
+This is `0.7.1`. Pre-1.0 minor bumps may break the public surface — semver promises kick in at `1.0.0`.

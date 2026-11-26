@@ -445,7 +445,7 @@ local cliStdlibCheck = new Test {
 local cliCodegenMoonbit = new Test {
   name = "cli codegen moonbit"
   description =
-    "The native CLI's `codegen` subcommand lowers a Pkl fixture to MoonBit source. The fixture covers the common shape — scalar + nullable properties, references between classes, Listing / Mapping / Set / IntSeq / Pair generics, and typealias declarations. The expected output exercises the scalar mapping, the recursive generic translation (including the `Array[T] /* Set */` and `Array[Int] /* IntSeq */` fallbacks), nullable round-trip, and the `pub typealias <target> as <name>` form."
+    "The native CLI's `codegen` subcommand lowers a Pkl fixture to MoonBit source. The fixture covers the common shape — scalar + nullable properties, references between classes, Listing / Mapping / Set / IntSeq / Pair generics, and typealias declarations. The expected output exercises the scalar mapping, the recursive generic translation (including the array fallbacks for `Set` and `IntSeq`), nullable round-trip, and the `pub type <name> = <target>` form."
   tags { "moonbit"; "cli"; "codegen"; "typechecker"; "contract" }
   specRef { "PKL-131" }
   cmd = "moon run cmd/mpkl --target native -- codegen fixtures/cli_codegen_moonbit.pkl"
@@ -453,19 +453,21 @@ local cliCodegenMoonbit = new Test {
   expectStdoutContains {
     "pub(all) struct Person {"
     "name : String"
-    "age : Int"
+    "age : Int32"
     "active : Bool"
     "email : String?"
-    "} derive(Eq, Show)"
+    "#derive(Eq, Debug)"
     "pub(all) struct Team {"
     "lead : Person"
     "members : Array[Person]"
-    "scores : Map[String, Int]"
-    "tags : Array[String] /* Set */"
-    "range : Array[Int] /* IntSeq */"
-    "duo : (String, Int)"
-    "pub typealias String as Username"
-    "pub typealias Map[String, Person] as UserMap"
+    "scores : Map[String, Int32]"
+    "// Set"
+    "tags : Array[String]"
+    "// IntSeq"
+    "range : Array[Int32]"
+    "duo : (String, Int32)"
+    "pub type Username = String"
+    "pub type UserMap = Map[String, Person]"
   }
   timeoutSec = 120
 }
@@ -1636,7 +1638,7 @@ local cliRootVersion = new Test {
   specRef { "PKL-094" }
   cmd = "moon run cmd/mpkl --target native -- --version"
   workdir = ".."
-  expectStdoutContains { "Pkl 0.32.1 compatible surface (pkl-mbt 0.7.0)" }
+  expectStdoutContains { "Pkl 0.32.1 compatible surface (pkl-mbt 0.7.1)" }
   timeoutSec = 120
 }
 

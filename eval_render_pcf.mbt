@@ -207,7 +207,7 @@ fn pcf_is_block_value(value : Value) -> Bool {
 }
 
 ///|
-fn write_pcf_indent(buf : StringBuilder, indent : Int) -> Unit {
+fn write_pcf_indent(buf : StringBuilder, indent : Int32) -> Unit {
   for i = 0; i < indent; i = i + 1 {
     buf.write_char(' ')
   }
@@ -426,7 +426,7 @@ fn render_pcf_scalar(value : Value, buf : StringBuilder) -> Unit {
 /// the same depth as `friends`'s siblings.
 fn render_pcf_scalar_with_indent(
   value : Value,
-  indent : Int,
+  indent : Int32,
   use_custom_string_delimiters : Bool,
   buf : StringBuilder,
 ) -> Unit {
@@ -460,8 +460,11 @@ fn render_pcf_scalar_with_indent(
     NullValue => buf.write_string("null")
     DeferredImportValue(_) => buf.write_string("new {}")
     FunctionValue(_, _, _, _, _) => buf.write_string("<function>")
-    DurationValue(n, unit) => buf.write_string("\{n}.\{unit}")
-    DataSizeValue(n, unit) => buf.write_string("\{n}.\{unit}")
+    DurationValue(n, unit) | DataSizeValue(n, unit) => {
+      let magnitude = n.to_string()
+      let text = normalize_scientific_float_text(magnitude).unwrap_or(magnitude)
+      buf.write_string("\{text}.\{unit}")
+    }
     RegexValue(pattern) =>
       if pattern.contains("\\") && !pattern.contains("#\"") {
         buf.write_string("Regex(#\"")
@@ -576,7 +579,7 @@ fn render_pcf_scalar_with_indent(
 ///|
 fn render_pcf_inline(
   value : Value,
-  indent : Int,
+  indent : Int32,
   use_custom_string_delimiters : Bool,
   buf : StringBuilder,
 ) -> Unit {
@@ -619,7 +622,7 @@ fn pcf_bare_marker_text(s : String) -> String? {
 ///|
 fn render_pcf_string_value(
   s : String,
-  indent : Int,
+  indent : Int32,
   use_custom_string_delimiters : Bool,
   buf : StringBuilder,
 ) -> Unit {
@@ -692,7 +695,7 @@ fn render_pcf_raw_string(s : String, buf : StringBuilder) -> Unit {
 ///|
 fn render_pcf_raw_string_heredoc(
   s : String,
-  indent : Int,
+  indent : Int32,
   buf : StringBuilder,
 ) -> Unit {
   let hashes = pcf_raw_heredoc_hash_count(s)
@@ -711,17 +714,17 @@ fn render_pcf_raw_string_heredoc(
 }
 
 ///|
-fn pcf_raw_string_hash_count(s : String) -> Int {
+fn pcf_raw_string_hash_count(s : String) -> Int32 {
   pcf_hash_count_for_delimiters(s, false)
 }
 
 ///|
-fn pcf_raw_heredoc_hash_count(s : String) -> Int {
+fn pcf_raw_heredoc_hash_count(s : String) -> Int32 {
   pcf_hash_count_for_delimiters(s, true)
 }
 
 ///|
-fn pcf_hash_count_for_delimiters(s : String, heredoc : Bool) -> Int {
+fn pcf_hash_count_for_delimiters(s : String, heredoc : Bool) -> Int32 {
   let mut hashes = 1
   let mut i = 0
   while i < s.length() {
@@ -754,7 +757,7 @@ fn pcf_hash_count_for_delimiters(s : String, heredoc : Bool) -> Int {
 }
 
 ///|
-fn count_hash_run(s : String, start : Int) -> Int {
+fn count_hash_run(s : String, start : Int32) -> Int32 {
   let mut i = start
   while i < s.length() && s[i].to_int().unsafe_to_char() == '#' {
     i = i + 1
@@ -763,7 +766,7 @@ fn count_hash_run(s : String, start : Int) -> Int {
 }
 
 ///|
-fn write_hashes(buf : StringBuilder, count : Int) -> Unit {
+fn write_hashes(buf : StringBuilder, count : Int32) -> Unit {
   for i = 0; i < count; i = i + 1 {
     buf.write_char('#')
   }
@@ -777,7 +780,7 @@ fn write_hashes(buf : StringBuilder, count : Int) -> Unit {
 /// bare newline rather than `<indent>\n`.
 fn render_pcf_string_heredoc(
   s : String,
-  indent : Int,
+  indent : Int32,
   buf : StringBuilder,
 ) -> Unit {
   buf.write_string("\"\"\"")
@@ -840,7 +843,7 @@ fn string_split_newline(s : String) -> Array[String] {
 ///|
 fn render_pcf_block_body(
   value : Value,
-  indent : Int,
+  indent : Int32,
   use_custom_string_delimiters : Bool,
   buf : StringBuilder,
 ) -> Unit {
@@ -972,7 +975,7 @@ fn render_pcf_block_body(
 ///|
 fn render_pcf_object_member(
   field : ValueMember,
-  indent : Int,
+  indent : Int32,
   use_custom_string_delimiters : Bool,
   buf : StringBuilder,
 ) -> Unit {
@@ -1108,7 +1111,7 @@ fn pcf_is_identifier_continue(c : Char) -> Bool {
 ///|
 fn render_pcf_mapping_entry(
   entry : ValueEntry,
-  indent : Int,
+  indent : Int32,
   use_custom_string_delimiters : Bool,
   buf : StringBuilder,
 ) -> Unit {

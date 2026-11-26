@@ -20,7 +20,11 @@ pub fn render_value_as_plist_fragment(value : Value) -> String {
 }
 
 ///|
-fn render_plist_value(value : Value, indent : Int, buf : StringBuilder) -> Unit {
+fn render_plist_value(
+  value : Value,
+  indent : Int32,
+  buf : StringBuilder,
+) -> Unit {
   // PKL-153f: directive short-circuit emits the `text` verbatim into
   // the plist body — Apple Pkl bypasses the usual `<string>` /
   // `<dict>` wrapping for RenderDirective.
@@ -115,7 +119,7 @@ fn render_plist_value(value : Value, indent : Int, buf : StringBuilder) -> Unit 
 ///|
 fn render_plist_dict_from_members(
   members : Array[ValueMember],
-  indent : Int,
+  indent : Int32,
   buf : StringBuilder,
 ) -> Unit {
   let visible = visible_members(members)
@@ -151,7 +155,7 @@ fn render_plist_dict_from_members(
 ///|
 fn render_plist_dict_from_entries(
   entries : Array[ValueEntry],
-  indent : Int,
+  indent : Int32,
   buf : StringBuilder,
 ) -> Unit {
   let kept : Array[ValueEntry] = []
@@ -183,7 +187,7 @@ fn render_plist_dict_from_entries(
 ///|
 fn render_plist_array(
   elements : Array[Value],
-  indent : Int,
+  indent : Int32,
   buf : StringBuilder,
 ) -> Unit {
   write_plist_indent(buf, indent)
@@ -205,7 +209,7 @@ fn render_plist_array(
 }
 
 ///|
-fn write_plist_indent(buf : StringBuilder, indent : Int) -> Unit {
+fn write_plist_indent(buf : StringBuilder, indent : Int32) -> Unit {
   for i = 0; i < indent; i = i + 1 {
     buf.write_char(' ')
   }

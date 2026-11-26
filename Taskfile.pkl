@@ -44,7 +44,7 @@ local upstreamStdlibSources: Listing<String> = new {
 }
 
 local commonTools: Mapping<String, String> = new {
-  ["moon"] = "0.1.20260724"
+  ["moon"] = "0.1.20261126"
   ["pkspec"] = "0.4.2"
 }
 

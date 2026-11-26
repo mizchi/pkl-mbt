@@ -81,7 +81,7 @@ priv struct JsonnetCtx {
 ///|
 fn jsonnet_emit_value(
   value : Value,
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {
@@ -171,7 +171,7 @@ fn jsonnet_special_object_text(members : Array[ValueMember]) -> String? {
 ///|
 fn jsonnet_emit_object_from_members(
   members : Array[ValueMember],
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {
@@ -205,7 +205,7 @@ fn jsonnet_emit_object_from_members(
 ///|
 fn jsonnet_emit_object_from_entries(
   entries : Array[ValueEntry],
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {
@@ -241,7 +241,7 @@ fn jsonnet_emit_object_from_entries(
 ///|
 fn jsonnet_emit_object_entries_typed(
   entries : Array[(String, Value)],
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {
@@ -280,7 +280,7 @@ fn jsonnet_emit_object_entries_typed(
 ///|
 fn jsonnet_emit_array(
   elements : Array[Value],
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {
@@ -312,7 +312,7 @@ fn jsonnet_emit_array(
 
 ///|
 fn jsonnet_write_indent(
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {
@@ -461,7 +461,7 @@ fn jsonnet_write_escaped_char(
 }
 
 ///|
-fn jsonnet_hex4(code : Int) -> String {
+fn jsonnet_hex4(code : Int32) -> String {
   let digits = "0123456789abcdef"
   let buf = StringBuilder()
   buf.write_char(digits[(code >> 12) & 0xf].to_int().unsafe_to_char())
@@ -478,7 +478,7 @@ fn jsonnet_hex4(code : Int) -> String {
 /// reads poorly compared to the canonical Pkl output.
 fn jsonnet_emit_string(
   s : String,
-  indent : Int,
+  indent : Int32,
   ctx : JsonnetCtx,
   buf : StringBuilder,
 ) -> Unit {

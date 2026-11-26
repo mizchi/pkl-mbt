@@ -131,17 +131,17 @@ pub fn render_value_as_yaml(Value) -> String
 
 pub fn render_value_as_yaml_fragment(Value) -> String
 
-pub fn render_value_as_yaml_fragment_with_mode(Value, Int, Bool, String) -> String
+pub fn render_value_as_yaml_fragment_with_mode(Value, Int32, Bool, String) -> String
 
-pub fn render_value_as_yaml_fragment_with_options(Value, Int, Bool) -> String
+pub fn render_value_as_yaml_fragment_with_options(Value, Int32, Bool) -> String
 
-pub fn render_value_as_yaml_stream(Value, Int) -> String
+pub fn render_value_as_yaml_stream(Value, Int32) -> String
 
-pub fn render_value_as_yaml_with_indent_width(Value, Int) -> String
+pub fn render_value_as_yaml_with_indent_width(Value, Int32) -> String
 
-pub fn render_value_as_yaml_with_mode(Value, Int, Bool, String) -> String
+pub fn render_value_as_yaml_with_mode(Value, Int32, Bool, String) -> String
 
-pub fn render_value_as_yaml_with_options(Value, Int, Bool) -> String
+pub fn render_value_as_yaml_with_options(Value, Int32, Bool) -> String
 
 pub fn render_value_with_pcf_indent(Value, String) -> String
 
@@ -179,24 +179,28 @@ pub fn AnalysisSession::set_source(Self, String, String) -> Unit
 pub fn AnalysisSession::stats(Self) -> AnalysisStats
 pub fn AnalysisSession::typecheck_path(Self, String) -> TypecheckResult
 
+#derive(Eq, @debug.Debug)
 pub(all) struct AnalysisStats {
-  parse_count : Int
-  typecheck_count : Int
-  eval_count : Int
-} derive(Eq, @debug.Debug)
+  parse_count : Int32
+  typecheck_count : Int32
+  eval_count : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Annotation {
   class_name : String
   body_kind : AnnotationBodyKind
   body_text : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AnnotationBodyKind {
   NoBody
   ParenBody
   BraceBody
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BinaryOp {
   Add
   Subtract
@@ -217,8 +221,9 @@ pub(all) enum BinaryOp {
   Is
   As
   Pipe
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Binding {
   name : String
   type_name : String?
@@ -228,8 +233,9 @@ pub(all) struct Binding {
   annotations : Array[Annotation]
   abstract_slot : Bool
   sibling_slot : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ClassDecl {
   name : String
   type_parameters : Array[String]
@@ -239,42 +245,48 @@ pub(all) struct ClassDecl {
   methods : Array[FunctionDecl]
   annotations : Array[Annotation]
   is_abstract : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ClassExport {
   name : String
   parent_name : String?
   properties : Array[ClassProperty]
   methods : Array[FunctionDecl]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ClassProperty {
   name : String
   type_name : String?
   value : Expr?
   annotations : Array[Annotation]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CodegenTarget {
   MoonBit
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Declaration {
   ClassDeclaration(ClassDecl)
   FunctionDeclaration(FunctionDecl)
   TypeAliasDeclaration(TypeAliasDecl)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Diagnostic {
   message : String
-  start : Int
-  end : Int
-} derive(Eq, @debug.Debug)
+  start : Int32
+  end : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum EvalResult {
   EvalOk(Value)
   EvalError(Array[Diagnostic])
-} derive(Eq, @debug.Debug)
+}
 
 pub struct EvalThunkCell {
   // private fields
@@ -289,6 +301,7 @@ pub enum EvalThunkState {
   RejectedThunk(String)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Expr {
   IntLiteral(Int64)
   FloatLiteral(Double)
@@ -319,8 +332,9 @@ pub(all) enum Expr {
   NullSafeCallExpr(Expr, Array[Expr])
   UnsupportedExpr
   ErrorExpr(String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FunctionDecl {
   name : String
   type_parameters : Array[String]
@@ -331,53 +345,62 @@ pub(all) struct FunctionDecl {
   annotations : Array[Annotation]
   is_const : Bool
   is_abstract : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FunctionParameter {
   name : String
   type_name : String?
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ImportDecl {
   uri : String
   import_name : String
   is_glob : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LintFinding {
   rule : String
   message : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MappingEntry {
   key : Expr
   value : Expr
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ModuleRelation {
   kind : ModuleRelationKind
   uri : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModuleRelationKind {
   ModuleAmends
   ModuleExtends
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ObjectMember {
   name : String
   type_name : String?
   value : Expr
   annotations : Array[Annotation]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq)
 pub(all) struct ParseResult {
   root : @cst.SyntaxNode
   program : Program
   diagnostics : Array[Diagnostic]
   unsupported_syntax : Array[UnsupportedSyntax]
-} derive(Eq)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Program {
   module_name : String?
   module_relation : ModuleRelation?
@@ -386,14 +409,16 @@ pub(all) struct Program {
   bindings : Array[Binding]
   body : Expr?
   module_annotations : Array[Annotation]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SandboxResource {
   uri : String
   resource_uri : String
   text : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Type {
   IntType
   FloatType
@@ -416,47 +441,55 @@ pub(all) enum Type {
   TypeVariable(String)
   AnyType
   UnknownType
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TypeAliasDecl {
   name : String
   type_parameters : Array[String]
   target : String
   annotations : Array[Annotation]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TypeEntry {
   key : Type
   value : Type
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TypeExport {
   name : String
   typ : Type
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TypeMember {
   name : String
   typ : Type
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TypecheckResult {
   TypeOk(Type)
   TypeError(Array[Diagnostic])
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum UnaryOp {
   Negate
   Not
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct UnsupportedSyntax {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
   text : String
   kind : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Value {
   IntValue(Int64)
   FloatValue(Double)
@@ -475,29 +508,32 @@ pub(all) enum Value {
   IntSeqValue(Int64, Int64, Int64)
   SetValue(Array[Value])
   MapValue(Array[ValueEntry])
-  FunctionValue(Array[FunctionParameter], Expr, String?, Array[ValueBinding], Int)
+  FunctionValue(Array[FunctionParameter], Expr, String?, Array[ValueBinding], Int32)
   DurationValue(Double, String)
   DataSizeValue(Double, String)
   RegexValue(String)
   BytesValue(Bytes)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ValueBinding {
   name : String
   value : Value
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ValueEntry {
   key : Value
   value : Value
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ValueMember {
   name : String
   value : Value
   annotations : Array[Annotation]
   source : Expr?
-} derive(@debug.Debug)
+}
 
 // Type aliases
 

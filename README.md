@@ -2,23 +2,23 @@
 
 Pure MoonBit parser, typechecker, and evaluator for Apple's [Pkl](https://pkl-lang.org/) language. Ships as both a CLI (`mpkl`) and a library (`mizchi/pkl`).
 
-**Compatibility policy**: behaviour follows [Apple Pkl](https://pkl-lang.org/). The release gate targets Apple Pkl 0.32.1 and byte-matches all 416 LanguageSnippetTests fixtures that ship reference PCF output. Divergent output or a crash where Apple Pkl returns a value is a bug; please file an issue with the source snippet and Apple Pkl's output for comparison.
+**Compatibility policy**: behaviour follows [Apple Pkl](https://pkl-lang.org/). The Apple Pkl 0.32.1 release baseline matched all 416 LanguageSnippetTests fixtures with reference PCF output. Please file divergent output or crashes with the source snippet and Apple Pkl's output for comparison.
 
 ## Install
 
-Native / JS CLI (files, imports, packages, and resource IO):
+Install the CLI from this checkout with MoonBit 1.0 RC1:
 
 ```bash
-moon install mizchi/pkl/cmd/mpkl
+moon install ./cmd/mpkl
 ```
 
 [MoonBit Skills Marketplace](https://skills.mooncakes.io/) Wasm command
 for local files or source snippets:
 
 ```bash
-moon runwasm mizchi/pkl/cmd/mpkl -- check config.pkl
-moon runwasm mizchi/pkl/cmd/mpkl -- eval --format json config.pkl
-moon runwasm mizchi/pkl/cmd/mpkl -- eval --source 'answer = 6 * 7'
+moonx mizchi/pkl/cmd/mpkl check config.pkl
+moonx mizchi/pkl/cmd/mpkl eval --format json config.pkl
+moonx mizchi/pkl/cmd/mpkl eval --source 'answer = 6 * 7'
 ```
 
 The Wasm entry accepts `parse`, `check`, `eval`, and `format`. File mode loads
@@ -66,7 +66,7 @@ These don't exist in Apple Pkl:
 
 ## Status
 
-The parser, evaluator, typechecker, package/project loading, and advertised renderers (PCF, JSON, YAML, properties, plist, textproto, XML, and Jsonnet) are passing the curated release test gate. The broader Apple Pkl 0.32.1 sweep is at 416 / 416 PCF gold matches (100.0%); see [TODO.md](TODO.md) for the remaining NOGOLD and release work.
+The Apple Pkl submodule tracks 0.33.1. Its LanguageSnippetTests currently produce 426 / 476 PCF gold matches (89.5%). The upstream smoke, parser, and standard-library symbol checks expose compatibility gaps in that version. [Coverage details](TODO.md) · [Tracking issue #45](https://github.com/mizchi/pkl-mbt/issues/45)
 
 ### 0.2.2 highlights
 

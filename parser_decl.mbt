@@ -41,7 +41,7 @@ fn Parser::parse_module_decl(self : Parser) -> ParsedModuleDecl? {
       ""
     }
     if uri != "" {
-      module_relation = Some({ kind, uri })
+      module_relation = Some({ kind, uri, })
     }
   }
   self.builder.finish_node()
@@ -50,7 +50,7 @@ fn Parser::parse_module_decl(self : Parser) -> ParsedModuleDecl? {
   if parsed_name is None && module_relation is None {
     None
   } else {
-    Some({ module_name: parsed_name, module_relation, annotations })
+    Some({ module_name: parsed_name, module_relation, annotations, })
   }
 }
 
@@ -368,7 +368,7 @@ fn Parser::parse_import_decl(self : Parser) -> ImportDecl? {
   if uri == "" || import_name == "" {
     None
   } else {
-    Some({ uri, import_name, is_glob })
+    Some({ uri, import_name, is_glob, })
   }
 }
 
@@ -576,7 +576,7 @@ fn Parser::parse_class_property_decl(self : Parser) -> ClassProperty? {
     None
   } else {
     let name = if hidden { hidden_member_name(raw_name) } else { raw_name }
-    Some({ name, type_name, value, annotations })
+    Some({ name, type_name, value, annotations, })
   }
 }
 
@@ -649,7 +649,7 @@ fn Parser::parse_typealias_decl(self : Parser) -> TypeAliasDecl? {
   if name == "" || target == "" {
     None
   } else {
-    Some({ name, type_parameters, target, annotations })
+    Some({ name, type_parameters, target, annotations, })
   }
 }
 
@@ -660,7 +660,7 @@ fn Parser::parse_function_parameter(self : Parser) -> FunctionParameter? {
   }
   let name = self.bump().text()
   let type_name = self.parse_type_annotation()
-  Some({ name, type_name })
+  Some({ name, type_name, })
 }
 
 ///|

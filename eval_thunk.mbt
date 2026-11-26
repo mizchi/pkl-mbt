@@ -22,11 +22,11 @@ priv enum EvalThunkResult {
 /// public enum, so the payload type is public as well; its fields remain
 /// private and cells can only be created and forced by the evaluator API.
 pub struct EvalThunkCell {
-  priv id : Int
+  priv id : Int32
   priv name : String
   priv state : Ref[EvalThunkState]
   priv computation : Ref[(() -> Value)?]
-  priv force_count : Ref[Int]
+  priv force_count : Ref[Int32]
 }
 
 ///|
@@ -42,7 +42,7 @@ pub impl Debug for EvalThunkCell with fn to_repr(self) {
 ///|
 // Only identity allocation is process-global. Unlike the old registry, this
 // counter retains no cell, computation closure, module cache, or Value graph.
-let next_eval_thunk_id : Ref[Int] = { val: 0 }
+let next_eval_thunk_id : Ref[Int32] = { val: 0, }
 
 ///|
 /// Force one runtime value when it is a property thunk. Ordinary values are
@@ -60,9 +60,9 @@ fn reserve_eval_thunk(name : String) -> EvalThunkCell {
   {
     id,
     name,
-    state: { val: PendingThunk },
-    computation: { val: None },
-    force_count: { val: 0 },
+    state: { val: PendingThunk, },
+    computation: { val: None, },
+    force_count: { val: 0, },
   }
 }
 

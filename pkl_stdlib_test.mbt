@@ -828,7 +828,7 @@ test "PKL-114: Float? narrows on is Float guard (typecheck)" {
     typecheck_source(
       "function bump(x: Float?): Float = if (x is Float) x + 0.5 else 0.0\nvalue = bump(1.5)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: FloatType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: FloatType, }])),
   )
 }
 
@@ -838,7 +838,7 @@ test "PKL-114: Number narrows on is Int positive guard (typecheck)" {
     typecheck_source(
       "function plusOne(x: Number): Int = if (x is Int) x + 1 else 0\nvalue = plusOne(3)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: IntType, }])),
   )
 }
 
@@ -848,7 +848,7 @@ test "PKL-114: Number narrows on is Float positive guard (typecheck)" {
     typecheck_source(
       "function plusHalf(x: Number): Float = if (x is Float) x + 0.5 else 0.0\nvalue = plusHalf(3.0)",
     ) ==
-    TypeOk(ObjectType([TypeMember::{ name: "value", typ: FloatType }])),
+    TypeOk(ObjectType([TypeMember::{ name: "value", typ: FloatType, }])),
   )
 }
 
@@ -2416,3 +2416,16 @@ test "PKL-154: pkl:Command supports an executable command module" {
 }
 
 ///|
+
+///|
+test "pkl:math log10 preserves Apple Pkl rounding" {
+  let session = AnalysisSession::new()
+  let source =
+    #|import "pkl:math" as math
+    #|value = math.log10(2.34)
+  session.set_source("math.pkl", source)
+  guard session.eval_path("math.pkl") is EvalOk(value) else {
+    fail("evaluation failed")
+  }
+  inspect(render_value(value), content="value = 0.36921585741014284")
+}

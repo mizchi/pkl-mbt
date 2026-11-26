@@ -4,9 +4,10 @@
 /// when future targets (Java / Kotlin / Swift / Go / TypeScript) land
 /// — embedders never need to swap entry points or learn a new
 /// per-target function name.
+#derive(Eq, Debug)
 pub(all) enum CodegenTarget {
   MoonBit
-} derive(Eq, Debug)
+}
 
 ///|
 /// PKL-131b: single entry point for codegen, parametric over the
@@ -25,8 +26,8 @@ pub fn codegen(program : Program, target : CodegenTarget) -> String {
 /// so embedders can round-trip schemas through both type systems.
 ///
 /// Today's scope:
-///   - `class C { p: T = ... }` → `pub(all) struct C { p : T_mbt } derive(Eq, Show)`
-///   - `typealias A = T` → `pub typealias A = T_mbt`
+///   - `class C { p: T = ... }` → `pub(all) struct C { p : T_mbt }` with `#derive(Eq, Debug)`
+///   - `typealias A = T` → `pub type A = T_mbt`
 ///   - `function` declarations are skipped (no data-shape MoonBit
 ///     equivalent; configure them at the embedder side).
 ///
@@ -76,22 +77,34 @@ fn codegen_moonbit(program : Program) -> String {
 ///|
 fn emit_class_struct(class_decl : ClassDecl, buf : StringBuilder) -> Unit {
   buf.write_string("///|\n")
+  buf.write_string("#derive(Eq, Debug)\n")
   buf.write_string("pub(all) struct \{class_decl.name} {\n")
   for prop in class_decl.properties {
+    let notes = []
     let mbt_type = match prop.type_name {
-      Some(type_name) => pkl_type_to_moonbit(type_name)
-      None => "Unit /* TODO: untyped property */"
+      Some(type_name) => pkl_type_to_moonbit(type_name, notes)
+      None => {
+        notes.push("TODO: untyped property")
+        "Unit"
+      }
+    }
+    for note in notes {
+      buf.write_string("  // \{note}\n")
     }
     buf.write_string("  \{prop.name} : \{mbt_type}\n")
   }
-  buf.write_string("} derive(Eq, Show)\n")
+  buf.write_string("}\n")
 }
 
 ///|
 fn emit_typealias(type_alias : TypeAliasDecl, buf : StringBuilder) -> Unit {
-  let target = pkl_type_to_moonbit(type_alias.target)
+  let notes = []
+  let target = pkl_type_to_moonbit(type_alias.target, notes)
   buf.write_string("///|\n")
-  buf.write_string("pub typealias \{target} as \{type_alias.name}\n")
+  for note in notes {
+    buf.write_string("// \{note}\n")
+  }
+  buf.write_string("pub type \{type_alias.name} = \{target}\n")
 }
 
 ///|
@@ -100,7 +113,7 @@ fn emit_typealias(type_alias : TypeAliasDecl, buf : StringBuilder) -> Unit {
 /// container shapes; anything outside drops into a `Unknown` slot
 /// with a TODO comment so the generated file still parses and the
 /// embedder gets a flag they can grep for.
-fn pkl_type_to_moonbit(text : String) -> String {
+fn pkl_type_to_moonbit(text : String, notes : Array[String]) -> String {
   let trimmed = trim_codegen_spaces(text)
   // Nullable suffix is treated structurally: `T?` → `T_mbt?`.
   if trimmed.has_suffix("?") {
@@ -109,13 +122,13 @@ fn pkl_type_to_moonbit(text : String) -> String {
       start=0,
       end=trimmed.length() - 1,
     )
-    return "\{pkl_type_to_moonbit(inner)}?"
+    return "\{pkl_type_to_moonbit(inner, notes)}?"
   }
-  // Constraint suffix `Int(isPositive)` → `Int`. The constraint stays
+  // Constraint suffix `Int(isPositive)` → `Int32`. The constraint stays
   // a Pkl-side validator; codegen strips it because MoonBit doesn't
   // model dependent / refinement types here.
   match strip_codegen_constraint(trimmed) {
-    Some(base) => return pkl_type_to_moonbit(base)
+    Some(base) => return pkl_type_to_moonbit(base, notes)
     None => ()
   }
   // Generic shapes — recognise the head and recurse on the arguments.
@@ -124,35 +137,33 @@ fn pkl_type_to_moonbit(text : String) -> String {
       match head {
         "Listing" | "List" =>
           if args.length() == 1 {
-            return "Array[\{pkl_type_to_moonbit(args[0])}]"
+            return "Array[\{pkl_type_to_moonbit(args[0], notes)}]"
           }
         "Mapping" | "Map" =>
           if args.length() == 2 {
-            let k = pkl_type_to_moonbit(args[0])
-            let v = pkl_type_to_moonbit(args[1])
+            let k = pkl_type_to_moonbit(args[0], notes)
+            let v = pkl_type_to_moonbit(args[1], notes)
             return "Map[\{k}, \{v}]"
           }
         "Set" =>
           if args.length() == 1 {
-            // No ordered-unique container in moonbitlang/core yet;
-            // emit an Array with a TODO note for the embedder.
-            return "Array[\{pkl_type_to_moonbit(args[0])}] /* Set */"
+            notes.push("Set")
+            return "Array[\{pkl_type_to_moonbit(args[0], notes)}]"
           }
         "Pair" =>
           if args.length() == 2 {
-            let a = pkl_type_to_moonbit(args[0])
-            let b = pkl_type_to_moonbit(args[1])
+            let a = pkl_type_to_moonbit(args[0], notes)
+            let b = pkl_type_to_moonbit(args[1], notes)
             return "(\{a}, \{b})"
           }
         _ => ()
       }
     None => ()
   }
-  // Union types collapse to the first branch with a TODO comment
-  // because MoonBit's enums need names; the embedder usually wants
-  // to pick a discriminated form by hand.
+  // Leave a placeholder and the original union for the embedder.
   if has_top_level_pipe(trimmed) {
-    return "Unit /* TODO: union \{trimmed} */"
+    notes.push("TODO: union \{trimmed}")
+    return "Unit"
   }
   // String-literal type (`"alpha"` etc.) — Pkl narrows at the type
   // level; MoonBit uses plain String.
@@ -162,18 +173,27 @@ fn pkl_type_to_moonbit(text : String) -> String {
     return "String"
   }
   match trimmed {
-    "Int" => "Int"
+    "Int" => "Int32"
     "Float" => "Double"
-    "Number" => "Double /* Number */"
+    "Number" | "Duration" | "DataSize" => {
+      notes.push(trimmed)
+      "Double"
+    }
     "Boolean" | "Bool" => "Bool"
     "String" => "String"
     "Null" => "Unit"
-    "Any" => "Unit /* TODO: Any */"
-    "Unknown" => "Unit /* TODO: Unknown */"
-    "IntSeq" => "Array[Int] /* IntSeq */"
-    "Duration" => "Double /* Duration */"
-    "DataSize" => "Double /* DataSize */"
-    "Regex" => "String /* Regex pattern */"
+    "Any" | "Unknown" => {
+      notes.push("TODO: \{trimmed}")
+      "Unit"
+    }
+    "IntSeq" => {
+      notes.push("IntSeq")
+      "Array[Int32]"
+    }
+    "Regex" => {
+      notes.push("Regex pattern")
+      "String"
+    }
     "Bytes" => "Bytes"
     other => other
   }

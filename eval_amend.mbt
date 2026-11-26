@@ -22,7 +22,7 @@ fn is_stdlib_collection_head(name : String) -> Bool {
 /// (`(A, B) -> C`), return the parameter count; otherwise None. Used
 /// by the class-property type-rejection cascade to surface
 /// `Function<arity>` mismatch diagnostics.
-fn function_type_arity(type_name : String) -> Int? {
+fn function_type_arity(type_name : String) -> Int32? {
   let trimmed = pkl_constraint_trim(type_name)
   if trimmed.length() < 2 || !trimmed.has_prefix("(") {
     return None
@@ -380,12 +380,12 @@ fn apply_predicate_members_to_object(
         continue
       }
       let pred_env = copy_value_bindings(env)
-      pred_env.push({ name: "this", value: test_value })
+      pred_env.push({ name: "this", value: test_value, })
       match test_value {
         ObjectValue(elem_members) =>
           for em in elem_members {
             if !is_invisible_member_name(em.name) {
-              pred_env.push({ name: em.name, value: em.value })
+              pred_env.push({ name: em.name, value: em.value, })
             }
           }
         _ => ()
@@ -520,7 +520,7 @@ fn propagate_listing_replacement(
   values : Array[Value],
   old_value : Value,
   new_value : Value,
-  skip_index : Int,
+  skip_index : Int32,
 ) -> Unit {
   for i = 0; i < values.length(); i = i + 1 {
     if i == skip_index {
@@ -538,7 +538,7 @@ fn propagate_mapping_replacement(
   entries : Array[ValueEntry],
   old_value : Value,
   new_value : Value,
-  skip_index : Int,
+  skip_index : Int32,
 ) -> Unit {
   for i = 0; i < entries.length(); i = i + 1 {
     if i == skip_index {
@@ -546,14 +546,14 @@ fn propagate_mapping_replacement(
     }
     match
       value_after_collection_replacement(entries[i].value, old_value, new_value) {
-      Some(updated) => entries[i] = { key: entries[i].key, value: updated }
+      Some(updated) => entries[i] = { key: entries[i].key, value: updated, }
       None => ()
     }
   }
 }
 
 ///|
-fn int_array_contains(values : Array[Int], target : Int) -> Bool {
+fn int_array_contains(values : Array[Int32], target : Int32) -> Bool {
   for value in values {
     if value == target {
       return true
@@ -762,7 +762,7 @@ fn dynamic_mapping_entries_from_members(
             lookup_member(pair_members, "@key"),
             lookup_member(pair_members, "@value"),
           ) {
-          (Some(key), Some(value)) => entries.push({ key, value })
+          (Some(key), Some(value)) => entries.push({ key, value, })
           _ => return None
         }
       _ => return None
@@ -1025,7 +1025,7 @@ fn eval_listing_subscript_amend(
     base_raw_result, base_result, default_value,
   )
   let mut current_default = default_value
-  let amended_indices : Array[Int] = []
+  let amended_indices : Array[Int32] = []
   // PKL-148av: hoist `@local$` / `@hidden$` members into the lazy
   // binding chain so a sibling element expression in the amend body
   // can reference them by bare name (`(x) { y; local y = "two" }` —
@@ -1064,8 +1064,8 @@ fn eval_listing_subscript_amend(
     let eval_cache = copy_value_bindings(cache)
     match current_default {
       Some(default_v) => {
-        eval_env.push({ name: "default", value: default_v })
-        eval_cache.push({ name: "default", value: default_v })
+        eval_env.push({ name: "default", value: default_v, })
+        eval_cache.push({ name: "default", value: default_v, })
       }
       None => ()
     }
@@ -1116,7 +1116,7 @@ fn eval_listing_subscript_amend(
         ConditionalExpr(
           condition,
           ObjectLiteral(then_members),
-          ObjectLiteral(else_members)
+          ObjectLiteral(else_members),
         ) => {
           let selected_members = match
             eval_expr_with_bindings(
@@ -1173,7 +1173,7 @@ fn eval_listing_subscript_amend(
           source_expr,
           body_members,
           var1_type,
-          var2_type
+          var2_type,
         ) => {
           let source = eval_expr_with_bindings(
             source_expr, bindings, eval_env, class_env, eval_cache, stack, declarations,
@@ -1307,7 +1307,7 @@ fn eval_listing_subscript_amend(
             for i = 0; i < base_length; i = i + 1 {
               let element = result[i]
               let pred_env = copy_value_bindings(env)
-              pred_env.push({ name: "this", value: element })
+              pred_env.push({ name: "this", value: element, })
               // Implicit-receiver fields (`name == "Barn Owl"`) need
               // the element's members exposed at the env's top so
               // bare-name lookups resolve through them; push each
@@ -1318,7 +1318,7 @@ fn eval_listing_subscript_amend(
                 ObjectValue(elem_members) =>
                   for m in elem_members {
                     if !is_invisible_member_name(m.name) {
-                      pred_env.push({ name: m.name, value: m.value })
+                      pred_env.push({ name: m.name, value: m.value, })
                     }
                   }
                 _ => ()
@@ -1336,7 +1336,7 @@ fn eval_listing_subscript_amend(
                     return None
                   }
                   let amended_cache = copy_value_bindings(cache)
-                  amended_cache.push({ name: "this", value: element })
+                  amended_cache.push({ name: "this", value: element, })
                   match
                     amend_predicate_body_expr_on_value(
                       element, body_expr, bindings, pred_env, class_env, amended_cache,
@@ -1597,8 +1597,8 @@ fn eval_mapping_amend(
     let eval_cache = copy_value_bindings(cache)
     match current_default {
       Some(default_v) => {
-        eval_env.push({ name: "default", value: default_v })
-        eval_cache.push({ name: "default", value: default_v })
+        eval_env.push({ name: "default", value: default_v, })
+        eval_cache.push({ name: "default", value: default_v, })
       }
       None => ()
     }
@@ -1649,7 +1649,7 @@ fn eval_mapping_amend(
         ConditionalExpr(
           condition,
           ObjectLiteral(then_members),
-          ObjectLiteral(else_members)
+          ObjectLiteral(else_members),
         ) => {
           let selected_members = match
             eval_expr_with_bindings(
@@ -1706,7 +1706,7 @@ fn eval_mapping_amend(
           source_expr,
           body_members,
           var1_type,
-          var2_type
+          var2_type,
         ) => {
           let source = eval_expr_with_bindings(
             source_expr, bindings, eval_env, class_env, eval_cache, stack, declarations,
@@ -1828,14 +1828,14 @@ fn eval_mapping_amend(
                 _ => entry.value
               }
               let pred_env = copy_value_bindings(env)
-              pred_env.push({ name: "this", value: entry_value })
-              pred_env.push({ name: "key", value: entry.key })
-              pred_env.push({ name: "value", value: entry_value })
+              pred_env.push({ name: "this", value: entry_value, })
+              pred_env.push({ name: "key", value: entry.key, })
+              pred_env.push({ name: "value", value: entry_value, })
               match entry_value {
                 ObjectValue(elem_members) =>
                   for m in elem_members {
                     if !is_invisible_member_name(m.name) {
-                      pred_env.push({ name: m.name, value: m.value })
+                      pred_env.push({ name: m.name, value: m.value, })
                     }
                   }
                 _ => ()
@@ -1855,15 +1855,15 @@ fn eval_mapping_amend(
                     return None
                   }
                   let amended_cache = copy_value_bindings(cache)
-                  amended_cache.push({ name: "this", value: entry_value })
+                  amended_cache.push({ name: "this", value: entry_value, })
                   match
                     amend_predicate_body_expr_on_value(
                       entry_value, body_expr, bindings, pred_env, class_env, amended_cache,
                       stack, declarations, diagnostics, resolve_import,
                     ) {
                     Some(new_value) => {
-                      raw_result[i] = { key: entry.key, value: new_value }
-                      result[i] = { key: entry.key, value: new_value }
+                      raw_result[i] = { key: entry.key, value: new_value, }
+                      result[i] = { key: entry.key, value: new_value, }
                       amended_keys.push(entry.key)
                     }
                     None => return None
@@ -1998,8 +1998,8 @@ fn eval_mapping_amend(
                 match amended {
                   Some(new_value) => {
                     let old_value = result[existing_idx].value
-                    result[existing_idx] = { key: k, value: new_value }
-                    raw_result[existing_idx] = { key: k, value: new_value }
+                    result[existing_idx] = { key: k, value: new_value, }
+                    raw_result[existing_idx] = { key: k, value: new_value, }
                     propagate_mapping_replacement(
                       result, old_value, new_value, existing_idx,
                     )
@@ -2016,8 +2016,8 @@ fn eval_mapping_amend(
                   Some((raw_value, new_value)) =>
                     if existing_idx >= 0 {
                       let old_value = result[existing_idx].value
-                      raw_result[existing_idx] = { key: k, value: raw_value }
-                      result[existing_idx] = { key: k, value: new_value }
+                      raw_result[existing_idx] = { key: k, value: raw_value, }
+                      result[existing_idx] = { key: k, value: new_value, }
                       propagate_mapping_replacement(
                         raw_result, old_value, new_value, existing_idx,
                       )
@@ -2026,8 +2026,8 @@ fn eval_mapping_amend(
                       )
                       amended_keys.push(k)
                     } else {
-                      raw_result.push({ key: k, value: raw_value })
-                      result.push({ key: k, value: new_value })
+                      raw_result.push({ key: k, value: raw_value, })
+                      result.push({ key: k, value: new_value, })
                       amended_keys.push(k)
                     }
                   None => return None
@@ -2112,7 +2112,7 @@ priv struct ClassDefaultMemoEntry {
 }
 
 ///|
-let class_default_memo_cache : Ref[Array[ClassDefaultMemoEntry]] = { val: [] }
+let class_default_memo_cache : Ref[Array[ClassDefaultMemoEntry]] = { val: [], }
 
 ///|
 fn class_default_memo_for(
@@ -2406,7 +2406,10 @@ fn eval_class_default_members_seen(
     name: "@__retain_property_thunks",
     value: BoolValue(false),
   })
-  defaults_cache.push({ name: "@__class_default_scope", value: BoolValue(true) })
+  defaults_cache.push({
+    name: "@__class_default_scope",
+    value: BoolValue(true),
+  })
   defaults_cache.push({
     name: "outer",
     value: module_object_value_from_scope(
@@ -2426,7 +2429,7 @@ fn eval_class_default_members_seen(
   })
   push_super_dispatch_marker(defaults_cache, type_name)
   if base_values.length() > 0 {
-    defaults_cache.push({ name: "super", value: ObjectValue(base_values) })
+    defaults_cache.push({ name: "super", value: ObjectValue(base_values), })
     // Hoist parent-class properties into the defaults cache under their
     // bare names so a class body's local lambda can close over inherited
     // properties: `class Derived extends Base { local f = (n) -> n > x }`
@@ -2436,7 +2439,7 @@ fn eval_class_default_members_seen(
     for value_member in base_values {
       if is_invisible_member_name(value_member.name) {
         let bare = strip_member_visibility_prefix(value_member.name)
-        defaults_cache.push({ name: bare, value: value_member.value })
+        defaults_cache.push({ name: bare, value: value_member.value, })
       } else {
         defaults_cache.push({
           name: value_member.name,
@@ -2455,7 +2458,7 @@ fn eval_class_default_members_seen(
           defaults_cache,
           fresh_function_id(),
         )
-        defaults_cache.push({ name: method_decl.name, value: fn_value })
+        defaults_cache.push({ name: method_decl.name, value: fn_value, })
       }
       None => ()
     }

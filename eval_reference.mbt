@@ -124,7 +124,7 @@ fn reference_access_value(property : String?, key : Value) -> Value {
           source: None,
           annotations: [],
         },
-        { name: "key", value: key, source: None, annotations: [] },
+        { name: "key", value: key, source: None, annotations: [], },
       ],
       "ref.Access",
     ),

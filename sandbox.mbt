@@ -79,11 +79,12 @@ priv struct SandboxConfig {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SandboxResource {
   uri : String
   resource_uri : String
   text : String
-} derive(Eq, Debug)
+}
 
 ///|
 let sandbox_config : SandboxConfig = {
@@ -186,7 +187,7 @@ fn sandbox_prop_entries() -> Array[(String, String)] {
 }
 
 ///|
-fn sandbox_hex_value(c : UInt16) -> Int? {
+fn sandbox_hex_value(c : UInt16) -> Int32? {
   if c >= '0' && c <= '9' {
     Some(c.to_int() - '0'.to_int())
   } else if c >= 'a' && c <= 'f' {
@@ -242,9 +243,9 @@ fn sandbox_glob_matches(pattern : String, text : String) -> Bool {
 ///|
 fn sandbox_glob_matches_at(
   pattern : String,
-  pi : Int,
+  pi : Int32,
   text : String,
-  ti : Int,
+  ti : Int32,
 ) -> Bool {
   if pi >= pattern.length() {
     return ti >= text.length()
@@ -286,10 +287,10 @@ fn sandbox_glob_matches_at(
 ///|
 fn sandbox_match_char_class(
   pattern : String,
-  pi : Int,
+  pi : Int32,
   text : String,
-  ti : Int,
-) -> Int? {
+  ti : Int32,
+) -> Int32? {
   if ti >= text.length() {
     return None
   }

@@ -1052,7 +1052,7 @@ fn Parser::parse_inferred_new_body(self : Parser) -> Expr {
 /// prefix significant token. Mirrors the loop in `consume_member_header`
 /// without committing to a parser advance, so callers can peek at what a
 /// modifier run is actually decorating.
-fn Parser::skip_member_prefix_from(self : Parser, start : Int) -> Int {
+fn Parser::skip_member_prefix_from(self : Parser, start : Int32) -> Int32 {
   let mut i = self.skip_trivia_from(start)
   while i < self.len {
     let kind = self.tokens[i].kind()
@@ -1108,7 +1108,7 @@ fn Parser::skip_member_prefix_from(self : Parser, start : Int) -> Int {
 /// listing bodies that lead with one or more `local` bindings — the
 /// body kind is determined by what follows the leading locals, not by
 /// the `local` keyword itself.
-fn Parser::skip_local_decls_from(self : Parser, start : Int) -> Int {
+fn Parser::skip_local_decls_from(self : Parser, start : Int32) -> Int32 {
   let mut i = start
   while i < self.len {
     let i_skipped = self.skip_trivia_from(i)
@@ -1157,7 +1157,7 @@ fn Parser::skip_local_decls_from(self : Parser, start : Int) -> Int {
 ///|
 /// Helper: skip trivia tokens starting at `start` and return the next
 /// significant token index.
-fn Parser::skip_trivia_from(self : Parser, start : Int) -> Int {
+fn Parser::skip_trivia_from(self : Parser, start : Int32) -> Int32 {
   let mut i = start
   while i < self.len && is_trivia(self.tokens[i].kind()) {
     i += 1

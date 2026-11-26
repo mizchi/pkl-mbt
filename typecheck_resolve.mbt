@@ -48,7 +48,7 @@ fn resolve_binding_type(
           type_env,
           diagnostics,
         )
-        cache.push({ name, typ, alias_decl: None, bound: None })
+        cache.push({ name, typ, alias_decl: None, bound: None, })
         Some(typ)
       }
     None => lookup_type(env, name)
@@ -81,7 +81,7 @@ fn infer_argument_types(
 fn function_parameter_index(
   parameters : Array[FunctionParameter],
   name : String,
-) -> Int? {
+) -> Int32? {
   for i = 0; i < parameters.length(); i = i + 1 {
     if parameters[i].name == name {
       return Some(i)
@@ -778,7 +778,7 @@ fn infer_call_expr(
         diagnostics,
         resolve_import,
       )
-      type_entries.push({ key, value })
+      type_entries.push({ key, value, })
       i = i + 2
     }
     return MapType(type_entries)

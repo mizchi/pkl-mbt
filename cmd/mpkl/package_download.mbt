@@ -1,7 +1,8 @@
 ///|
+#derive(Eq)
 suberror PackageDownloadError {
   PackageDownloadError(String)
-} derive(Eq)
+}
 
 ///|
 impl Show for PackageDownloadError with fn output(self, logger) {
@@ -19,7 +20,7 @@ struct ZipEntry {
 }
 
 ///|
-fn is_http_redirect(code : Int) -> Bool {
+fn is_http_redirect(code : Int32) -> Bool {
   code == 301 || code == 302 || code == 303 || code == 307 || code == 308
 }
 
@@ -104,7 +105,7 @@ fn parent_dir(path : String) -> String {
 }
 
 ///|
-fn bytes_slice(data : Bytes, start : Int, end : Int) -> Bytes raise {
+fn bytes_slice(data : Bytes, start : Int32, end : Int32) -> Bytes raise {
   if start < 0 || end < start || end > data.length() {
     package_download_error("byte slice out of range")
   }
@@ -117,7 +118,7 @@ fn empty_bytes() -> Bytes {
 }
 
 ///|
-fn read_u16_le(data : Bytes, offset : Int) -> Int raise {
+fn read_u16_le(data : Bytes, offset : Int32) -> Int32 raise {
   if offset < 0 || offset + 2 > data.length() {
     package_download_error("unexpected end of zip data")
   }
@@ -125,7 +126,7 @@ fn read_u16_le(data : Bytes, offset : Int) -> Int raise {
 }
 
 ///|
-fn read_u32_le(data : Bytes, offset : Int) -> Int raise {
+fn read_u32_le(data : Bytes, offset : Int32) -> Int32 raise {
   if offset < 0 || offset + 4 > data.length() {
     package_download_error("unexpected end of zip data")
   }
@@ -136,7 +137,7 @@ fn read_u32_le(data : Bytes, offset : Int) -> Int raise {
 }
 
 ///|
-fn find_zip_eocd(data : Bytes) -> Int raise {
+fn find_zip_eocd(data : Bytes) -> Int32 raise {
   if data.length() < 22 {
     package_download_error("zip data is too short")
   }
@@ -204,7 +205,7 @@ fn read_zip_entries(data : Bytes) -> Array[ZipEntry] raise {
       package_download_error("zip entry size mismatch: \{name}")
     }
     ignore(flags)
-    entries.push({ path: name, content, is_dir })
+    entries.push({ path: name, content, is_dir, })
     offset = name_end + extra_len + comment_len
   }
   entries

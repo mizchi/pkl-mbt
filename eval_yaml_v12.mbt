@@ -80,7 +80,7 @@ fn is_v12_string_only_scalar(text : String) -> Bool {
     }
     if c == '_' {
       has_underscore = true
-    } else if c is ('0'..='9') {
+    } else if c is ('0'..<='9') {
       has_digit = true
     }
   }
@@ -233,7 +233,7 @@ fn line_is_block_indicator(line : String) -> Bool {
   // Strip trailing chomping/indent indicators (`-`, `+`, `0..9`) off
   // the right edge, then check the remaining trailing char.
   let mut tail = len
-  while tail > 0 && trimmed[tail - 1] is ('-' | '+' | '0'..='9') {
+  while tail > 0 && trimmed[tail - 1] is ('-' | '+' | '0'..<='9') {
     tail = tail - 1
   }
   if tail == 0 {
@@ -440,7 +440,7 @@ fn yaml_legacy_leading_octal(scalar : String) -> String? {
   }
   let mut value : Int64 = 0L
   for i in offset..<len {
-    if !(scalar[i] is ('0'..='7')) {
+    if !(scalar[i] is ('0'..<='7')) {
       return None
     }
     value = value * 8L + (scalar[i] - '0').to_int64()
@@ -525,13 +525,13 @@ fn yaml_legacy_base60(scalar : String) -> String? {
 }
 
 ///|
-fn yaml_decimal_segment(scalar : String, start : Int, stop : Int) -> Int64? {
+fn yaml_decimal_segment(scalar : String, start : Int32, stop : Int32) -> Int64? {
   if start >= stop {
     return None
   }
   let mut value : Int64 = 0L
   for i in start..<stop {
-    if !(scalar[i] is ('0'..='9')) {
+    if !(scalar[i] is ('0'..<='9')) {
       return None
     }
     value = value * 10L + (scalar[i] - '0').to_int64()
@@ -652,12 +652,12 @@ fn yaml_v12_rewrite_set(source : String) -> String {
 }
 
 ///|
-fn char_at_v12(s : String, i : Int) -> Char {
+fn char_at_v12(s : String, i : Int32) -> Char {
   s[i].to_int().unsafe_to_char()
 }
 
 ///|
-fn substring_equals(source : String, start : Int, needle : String) -> Bool {
+fn substring_equals(source : String, start : Int32, needle : String) -> Bool {
   let nlen = needle.length()
   if start + nlen > source.length() {
     return false
@@ -696,7 +696,10 @@ fn strip_yaml_whitespace_v12(text : String) -> String {
 /// scalar. Returns `None` when we cannot identify the scalar (e.g.
 /// `!!binary` at end of source with no value); the caller leaves the
 /// region untouched in that case.
-fn extract_yaml_scalar_after(source : String, start : Int) -> (String, Int)? {
+fn extract_yaml_scalar_after(
+  source : String,
+  start : Int32,
+) -> (String, Int32)? {
   let len = source.length()
   let mut i = start
   while i < len {
@@ -741,7 +744,7 @@ fn extract_yaml_scalar_after(source : String, start : Int) -> (String, Int)? {
     // Block-literal / folded indicator. Skip the indicator and any
     // chomping / indent indicators, then capture indented lines.
     let mut j = i + 1
-    while j < len && source[j] is ('-' | '+' | '0'..='9') {
+    while j < len && source[j] is ('-' | '+' | '0'..<='9') {
       j = j + 1
     }
     // Skip the rest of the indicator line.
@@ -834,7 +837,7 @@ fn extract_yaml_scalar_after(source : String, start : Int) -> (String, Int)? {
 let yaml_v12_complex_key_prefix : String = "\u{001f}PKL_KEY:"
 
 ///|
-fn leading_space_count(line : String) -> Int {
+fn leading_space_count(line : String) -> Int32 {
   let mut i = 0
   while i < line.length() && line[i] is ' ' {
     i = i + 1
@@ -893,7 +896,7 @@ fn yaml_v12_rewrite_complex_keys(source : String) -> String {
         )
       }
       let mut j = i + 1
-      let mut value_line : Int = -1
+      let mut value_line : Int32 = -1
       while j < lines.length() {
         let lj = lines[j]
         let li = leading_space_count(lj)

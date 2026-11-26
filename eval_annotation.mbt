@@ -9,7 +9,7 @@
 /// cache hits ~100%.
 let type_alias_bindings_cache : Ref[
   Array[(Array[Declaration], Array[EvalTypeAliasBinding])],
-] = { val: [] }
+] = { val: [], }
 
 ///|
 fn eval_type_alias_bindings(
@@ -43,22 +43,22 @@ fn build_type_alias_bindings(
   // so user code can annotate `x: UInt8 = 255` without explicitly
   // importing — the constraint cascade then enforces the range.
   // `api/typeAliases` and `basic/int` both rely on these.
-  aliases.push({ name: "NonNull", target: "Any(!(this is Null))" })
-  aliases.push({ name: "UInt", target: "Int(isPositive)" })
-  aliases.push({ name: "UInt8", target: "Int(isBetween(0, 255))" })
-  aliases.push({ name: "UInt16", target: "Int(isBetween(0, 65535))" })
-  aliases.push({ name: "UInt32", target: "Int(isBetween(0, 4294967295))" })
-  aliases.push({ name: "Int8", target: "Int(isBetween(-128, 127))" })
-  aliases.push({ name: "Int16", target: "Int(isBetween(-32768, 32767))" })
+  aliases.push({ name: "NonNull", target: "Any(!(this is Null))", })
+  aliases.push({ name: "UInt", target: "Int(isPositive)", })
+  aliases.push({ name: "UInt8", target: "Int(isBetween(0, 255))", })
+  aliases.push({ name: "UInt16", target: "Int(isBetween(0, 65535))", })
+  aliases.push({ name: "UInt32", target: "Int(isBetween(0, 4294967295))", })
+  aliases.push({ name: "Int8", target: "Int(isBetween(-128, 127))", })
+  aliases.push({ name: "Int16", target: "Int(isBetween(-32768, 32767))", })
   aliases.push({
     name: "Int32",
     target: "Int(isBetween(-2147483648, 2147483647))",
   })
-  aliases.push({ name: "Uri", target: "String" })
+  aliases.push({ name: "Uri", target: "String", })
   for declaration in declarations {
     match declaration {
       TypeAliasDeclaration(type_alias) =>
-        aliases.push({ name: type_alias.name, target: type_alias.target })
+        aliases.push({ name: type_alias.name, target: type_alias.target, })
       ClassDeclaration(_) | FunctionDeclaration(_) => ()
     }
   }
@@ -69,7 +69,7 @@ fn build_type_alias_bindings(
 fn eval_constrained_type_source_name_with_depth(
   name : String,
   aliases : Array[EvalTypeAliasBinding],
-  depth : Int,
+  depth : Int32,
 ) -> String? {
   if depth > 8 {
     return None
@@ -88,7 +88,7 @@ fn eval_constrained_type_source_name_with_depth(
 fn eval_resolved_type_alias_with_depth(
   name : String,
   aliases : Array[EvalTypeAliasBinding],
-  depth : Int,
+  depth : Int32,
 ) -> String {
   if depth > 8 {
     return name
@@ -114,7 +114,7 @@ priv struct ResolvedAliasEntry {
 }
 
 ///|
-let resolved_alias_cache : Ref[Array[ResolvedAliasEntry]] = { val: [] }
+let resolved_alias_cache : Ref[Array[ResolvedAliasEntry]] = { val: [], }
 
 ///|
 fn eval_resolved_type_alias(
@@ -132,7 +132,7 @@ fn eval_resolved_type_alias(
   let entry = match entry_opt {
     Some(e) => e
     None => {
-      let fresh : ResolvedAliasEntry = { aliases, memo: Map([], capacity=32) }
+      let fresh : ResolvedAliasEntry = { aliases, memo: Map([], capacity=32), }
       while resolved_alias_cache.val.length() >= 4 {
         let _ = resolved_alias_cache.val.remove(0)
       }
@@ -541,7 +541,7 @@ fn dynamic_from_mapping_entries(entries : Array[ValueEntry]) -> Value {
     members.push({
       name: "@subscript$\{i}",
       value: ObjectValue([
-        { name: "@key", value: entries[i].key, source: None, annotations: [] },
+        { name: "@key", value: entries[i].key, source: None, annotations: [], },
         {
           name: "@value",
           value: entries[i].value,
@@ -797,7 +797,7 @@ fn eval_class_property_annotation_with_depth(
   declarations : Array[Declaration],
   class_name : String,
   property_name : String,
-  depth : Int,
+  depth : Int32,
 ) -> String? {
   if depth > 8 {
     return None
@@ -1117,7 +1117,7 @@ fn push_constraint_enclosing_member_bindings(
       continue
     }
     if !is_invisible_member_name(value_member.name) {
-      target_env.push({ name: value_member.name, value: value_member.value })
+      target_env.push({ name: value_member.name, value: value_member.value, })
     } else if value_member.name.has_prefix(local_member_prefix) ||
       value_member.name.has_prefix(hidden_member_prefix) {
       let prefix_len = if value_member.name.has_prefix(local_member_prefix) {
@@ -1131,7 +1131,7 @@ fn push_constraint_enclosing_member_bindings(
         end=value_member.name.length(),
       )
       if bare != excluded_name {
-        target_env.push({ name: bare, value: value_member.value })
+        target_env.push({ name: bare, value: value_member.value, })
       }
     }
   }
@@ -1190,7 +1190,7 @@ fn eval_collection_element_constraint_rejection_message(
                     None => continue
                   }
                   let pred_env = copy_value_bindings(env)
-                  pred_env.push({ name: "this", value: element })
+                  pred_env.push({ name: "this", value: element, })
                   let super_diags : Array[Diagnostic] = []
                   match lookup_class_binding(class_env, class_name) {
                     Some(class_binding) =>
@@ -1551,7 +1551,7 @@ fn eval_runtime_constraint_for_property(
     for binding in env {
       new_env.push(binding)
     }
-    new_env.push({ name: "this", value: property_value })
+    new_env.push({ name: "this", value: property_value, })
     // PKL-148b: bind `super` to the parent class's resolved defaults so
     // a constraint like `Int(this > super.x)` can read inherited values
     // from inside an amend chain. The parent chain is resolved through
@@ -1568,7 +1568,7 @@ fn eval_runtime_constraint_for_property(
               resolved_parent, bindings, env, class_env, cache, stack, declarations,
               super_diags, resolve_import,
             )
-            new_env.push({ name: "super", value: ObjectValue(super_members) })
+            new_env.push({ name: "super", value: ObjectValue(super_members), })
           }
           None => ()
         }
@@ -1578,7 +1578,7 @@ fn eval_runtime_constraint_for_property(
       ObjectValue(receiver_members) =>
         for value_member in receiver_members {
           if !is_invisible_member_name(value_member.name) {
-            new_env.push({ name: value_member.name, value: value_member.value })
+            new_env.push({ name: value_member.name, value: value_member.value, })
           }
         }
       _ => ()
@@ -1679,7 +1679,7 @@ fn eval_runtime_constraint_for_property(
               base.has_prefix("Map<") {
               None
             } else {
-              Some(base)
+              Some(as_cast_type_label_for_context(base, class_env, cache))
             }
           None => None
         }
@@ -1952,7 +1952,7 @@ fn eval_class_property_default_constraints_are_valid_with_depth(
   values : Array[ValueMember],
   declarations : Array[Declaration],
   diagnostics : Array[Diagnostic],
-  depth : Int,
+  depth : Int32,
 ) -> Bool {
   if depth > 8 {
     return true

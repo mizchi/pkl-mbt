@@ -22,7 +22,7 @@
 /// _object` etc.) can pick the same shape they use for user classes.
 priv struct StdlibClassMeta {
   name : String
-  line : Int
+  line : Int32
   parent_name : String?
   doc_comment : String?
   modifiers : Array[String]
@@ -40,7 +40,7 @@ priv struct StdlibReflectDb {
 }
 
 ///|
-let stdlib_reflect_db_cache : Ref[StdlibReflectDb?] = { val: None }
+let stdlib_reflect_db_cache : Ref[StdlibReflectDb?] = { val: None, }
 
 ///|
 fn stdlib_reflect_db() -> StdlibReflectDb? {
@@ -93,7 +93,7 @@ fn build_stdlib_reflect_db(source : String) -> StdlibReflectDb {
 /// One line-split source, kept so the next lookup can reuse it.
 priv struct StdlibLineIndex {
   source : String
-  length : Int
+  length : Int32
   lines : Array[String]
 }
 
@@ -110,7 +110,7 @@ priv struct StdlibLineIndex {
 /// resolved-once flag, so a caller that swaps the stdlib source through
 /// `configure_stdlib_base_source`, or passes some other module's source,
 /// still gets its own lines. The arrays handed out are never written to.
-let stdlib_line_cache : Ref[Array[StdlibLineIndex]] = { val: [] }
+let stdlib_line_cache : Ref[Array[StdlibLineIndex]] = { val: [], }
 
 ///|
 fn stdlib_lines_of(source : String) -> Array[String] {
@@ -124,7 +124,7 @@ fn stdlib_lines_of(source : String) -> Array[String] {
   while stdlib_line_cache.val.length() >= 4 {
     let _ = stdlib_line_cache.val.remove(0)
   }
-  stdlib_line_cache.val.push({ source, length, lines })
+  stdlib_line_cache.val.push({ source, length, lines, })
   lines
 }
 
@@ -149,7 +149,7 @@ fn stdlib_split_lines(source : String) -> Array[String] {
 /// `abstract external class <name>` and friends; returns the
 /// 1-indexed line number (matches what Apple Pkl reports in
 /// `reflect.Class(x).location.line`).
-fn stdlib_class_header_line(lines : Array[String], name : String) -> Int {
+fn stdlib_class_header_line(lines : Array[String], name : String) -> Int32 {
   for i = 0; i < lines.length(); i = i + 1 {
     let line = lines[i]
     if stdlib_line_declares_class(line, name) {
@@ -211,7 +211,7 @@ fn stdlib_starts_with_ident(text : String, name : String) -> Bool {
     return true
   }
   let next = text[name.length()].to_int().unsafe_to_char()
-  !(next is ('a'..='z' | 'A'..='Z' | '0'..='9' | '_'))
+  !(next is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_'))
 }
 
 ///|
@@ -230,7 +230,7 @@ fn stdlib_trim_leading_ws(line : String) -> String {
 ///|
 fn stdlib_class_parent_from_source(
   lines : Array[String],
-  one_indexed_line : Int,
+  one_indexed_line : Int32,
 ) -> String? {
   if one_indexed_line <= 0 || one_indexed_line > lines.length() {
     return None
@@ -249,7 +249,7 @@ fn stdlib_class_parent_from_source(
       let mut end = 0
       for i = 0; i < after.length(); i = i + 1 {
         let c = after[i].to_int().unsafe_to_char()
-        if c is ('a'..='z' | 'A'..='Z' | '0'..='9' | '_') {
+        if c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_') {
           end = i + 1
         } else {
           break
@@ -267,7 +267,7 @@ fn stdlib_class_parent_from_source(
 ///|
 fn stdlib_class_modifiers_from_source(
   lines : Array[String],
-  one_indexed_line : Int,
+  one_indexed_line : Int32,
   is_abstract : Bool,
 ) -> Array[String] {
   let out : Array[String] = []
@@ -311,7 +311,7 @@ fn stdlib_class_modifiers_from_source(
 /// internal `ReflectSourceIndex` shape.
 fn stdlib_doc_comment_above(
   lines : Array[String],
-  one_indexed_line : Int,
+  one_indexed_line : Int32,
 ) -> String? {
   if one_indexed_line <= 1 {
     return None
@@ -365,7 +365,7 @@ fn stdlib_doc_comment_above(
 /// `X` / `XX` / `XXXX`-style line placeholder used by the snippet
 /// test runner. We emit the placeholder directly so the gold diff
 /// matches without a separate masking step.
-fn stdlib_line_placeholder(line : Int) -> String {
+fn stdlib_line_placeholder(line : Int32) -> String {
   if line <= 0 {
     return "X"
   }
@@ -387,7 +387,7 @@ fn stdlib_line_placeholder(line : Int) -> String {
 /// — Apple Pkl's stable URL shape for stdlib references. The line
 /// portion uses `stdlib_line_placeholder` so the result lines up with
 /// the snippet-test gold file's masking.
-fn stdlib_display_uri(line : Int) -> String {
+fn stdlib_display_uri(line : Int32) -> String {
   "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#L" +
   stdlib_line_placeholder(line)
 }
@@ -440,7 +440,7 @@ fn gold_display_uri_for_path_str(p : String) -> String {
 /// PKL-080: compute a 1-indexed source-line for a declaration named
 /// `name` in the given `source`. Returns the 0-indexed line + 1 the
 /// declaration header sits on; `-1` when not found (or no source).
-fn gold_decl_line(source : String?, name : String, kind : String) -> Int {
+fn gold_decl_line(source : String?, name : String, kind : String) -> Int32 {
   let lines = match source {
     Some(s) => stdlib_lines_of(s)
     None => return -1
@@ -480,7 +480,7 @@ fn gold_decl_line(source : String?, name : String, kind : String) -> Int {
 /// (Apple Pkl quirk — even class members report `column = 3` for
 /// indented declarations in base.pkl, but user-module decls land
 /// at `1`).
-fn gold_location_value(line : Int, column : Int, path : String?) -> Value {
+fn gold_location_value(line : Int32, column : Int32, path : String?) -> Value {
   let placeholder = stdlib_line_placeholder(line)
   ObjectValue([
     {
@@ -547,8 +547,13 @@ fn build_typealias_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "annotations", value: ListValue([]), source: None, annotations: [] },
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    {
+      name: "annotations",
+      value: ListValue([]),
+      source: None,
+      annotations: [],
+    },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
     {
       name: "name",
       value: StringValue(alias_decl.name),
@@ -561,7 +566,7 @@ fn build_typealias_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "referent", value: referent, source: None, annotations: [] },
+    { name: "referent", value: referent, source: None, annotations: [], },
   ])
 }
 
@@ -571,7 +576,7 @@ fn build_typealias_gold_mirror(
 /// (`class Rec { rec: Rec? }`) and indirect cycles — the inner
 /// reference falls back to the minimal mirror once the name is
 /// already on the stack so the outer expansion can complete.
-let gold_class_expansion_stack : Ref[Array[String]] = { val: [] }
+let gold_class_expansion_stack : Ref[Array[String]] = { val: [], }
 
 ///|
 fn gold_class_expansion_contains(name : String) -> Bool {
@@ -685,7 +690,12 @@ fn build_class_gold_property_mirror(
       source: None,
       annotations: [],
     },
-    { name: "modifiers", value: modifiers_value, source: None, annotations: [] },
+    {
+      name: "modifiers",
+      value: modifiers_value,
+      source: None,
+      annotations: [],
+    },
     {
       name: "name",
       value: StringValue(bare_name),
@@ -753,9 +763,9 @@ fn build_class_gold_all_property_entries(
       )
       let index = reflect_entry_index(entries, key)
       if index >= 0 {
-        entries[index] = { key, value }
+        entries[index] = { key, value, }
       } else {
-        entries.push({ key, value })
+        entries.push({ key, value, })
       }
     }
   }
@@ -783,7 +793,7 @@ fn build_class_gold_mirror(
   )
   let supertype = ObjectValue([
     reflect_hidden_member("__kind", StringValue("DeclaredType")),
-    { name: "referent", value: superclass, source: None, annotations: [] },
+    { name: "referent", value: superclass, source: None, annotations: [], },
     {
       name: "typeArguments",
       value: ListValue([]),
@@ -822,8 +832,13 @@ fn build_class_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "annotations", value: ListValue([]), source: None, annotations: [] },
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    {
+      name: "annotations",
+      value: ListValue([]),
+      source: None,
+      annotations: [],
+    },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
     {
       name: "name",
       value: StringValue(class_decl.name),
@@ -836,8 +851,8 @@ fn build_class_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "superclass", value: superclass, source: None, annotations: [] },
-    { name: "supertype", value: supertype, source: None, annotations: [] },
+    { name: "superclass", value: superclass, source: None, annotations: [], },
+    { name: "supertype", value: supertype, source: None, annotations: [], },
     {
       name: "properties",
       value: MapValue(property_entries),
@@ -850,7 +865,7 @@ fn build_class_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "methods", value: MapValue([]), source: None, annotations: [] },
+    { name: "methods", value: MapValue([]), source: None, annotations: [], },
     {
       name: "allMethods",
       value: MapValue(build_user_class_all_method_entries(parent_name)),
@@ -1103,7 +1118,7 @@ fn build_stdlib_class_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "column", value: IntValue(1L), source: None, annotations: [] },
+    { name: "column", value: IntValue(1L), source: None, annotations: [], },
     {
       name: "displayUri",
       value: StringValue(stdlib_display_uri(meta.line)),
@@ -1142,7 +1157,7 @@ fn build_stdlib_class_gold_mirror(
       }
   }
   ObjectValue([
-    { name: "location", value: location, source: None, annotations: [] },
+    { name: "location", value: location, source: None, annotations: [], },
     {
       name: "docComment",
       value: match meta.doc_comment {
@@ -1152,7 +1167,12 @@ fn build_stdlib_class_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "annotations", value: ListValue([]), source: None, annotations: [] },
+    {
+      name: "annotations",
+      value: ListValue([]),
+      source: None,
+      annotations: [],
+    },
     {
       name: "modifiers",
       value: SetValue(modifier_values),
@@ -1171,8 +1191,8 @@ fn build_stdlib_class_gold_mirror(
       source: None,
       annotations: [],
     },
-    { name: "superclass", value: superclass, source: None, annotations: [] },
-    { name: "supertype", value: supertype, source: None, annotations: [] },
+    { name: "superclass", value: superclass, source: None, annotations: [], },
+    { name: "supertype", value: supertype, source: None, annotations: [], },
     {
       name: "properties",
       value: MapValue(
@@ -1211,7 +1231,7 @@ fn build_stdlib_class_gold_mirror(
 /// allAnnotations}` — matching the gold shape.
 fn build_stdlib_property_entries(
   properties : Array[ClassProperty],
-  class_line : Int,
+  class_line : Int32,
   db : StdlibReflectDb,
 ) -> Array[ValueEntry] {
   let _ = db
@@ -1277,9 +1297,9 @@ fn build_stdlib_all_property_entries(
 /// brace-tracking heuristic as `stdlib_method_line`.
 fn stdlib_property_line(
   prop_name : String,
-  class_line : Int,
+  class_line : Int32,
   db : StdlibReflectDb,
-) -> Int {
+) -> Int32 {
   let _ = db
   let source = match sandbox_stdlib_base_source() {
     Some(s) => s
@@ -1339,7 +1359,7 @@ fn stdlib_property_line(
 ///|
 fn build_stdlib_property_mirror(
   prop_name : String,
-  prop_line : Int,
+  prop_line : Int32,
   db : StdlibReflectDb,
 ) -> Value {
   let _ = db
@@ -1351,7 +1371,7 @@ fn build_stdlib_property_mirror(
       source: None,
       annotations: [],
     },
-    { name: "column", value: IntValue(3L), source: None, annotations: [] },
+    { name: "column", value: IntValue(3L), source: None, annotations: [], },
     {
       name: "displayUri",
       value: StringValue(stdlib_display_uri(prop_line)),
@@ -1371,7 +1391,7 @@ fn build_stdlib_property_mirror(
   let annotation_values = ListValue(annotations)
   let all_annotation_values = ListValue(annotations)
   ObjectValue([
-    { name: "location", value: location, source: None, annotations: [] },
+    { name: "location", value: location, source: None, annotations: [], },
     {
       name: "docComment",
       value: match doc {
@@ -1387,14 +1407,19 @@ fn build_stdlib_property_mirror(
       source: None,
       annotations: [],
     },
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
     {
       name: "name",
       value: StringValue(prop_name),
       source: None,
       annotations: [],
     },
-    { name: "allModifiers", value: SetValue([]), source: None, annotations: [] },
+    {
+      name: "allModifiers",
+      value: SetValue([]),
+      source: None,
+      annotations: [],
+    },
     {
       name: "allAnnotations",
       value: all_annotation_values,
@@ -1414,7 +1439,7 @@ fn build_stdlib_property_mirror(
 /// array when no annotations precede the declaration.
 fn stdlib_annotations_above(
   lines : Array[String],
-  one_indexed_line : Int,
+  one_indexed_line : Int32,
 ) -> Array[Value] {
   if one_indexed_line <= 1 {
     return []
@@ -1520,7 +1545,7 @@ fn stdlib_annotation_text_to_value(text : String) -> Value? {
   let name_start = 1
   while i < trimmed.length() {
     let c = trimmed[i].to_int().unsafe_to_char()
-    if c is ('a'..='z' | 'A'..='Z' | '0'..='9' | '_' | '.') {
+    if c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_' | '.') {
       i = i + 1
     } else {
       break
@@ -1604,7 +1629,7 @@ fn annotation_object_value(
 /// typeParameters, parameters}` — matching the gold shape.
 fn build_stdlib_method_entries(
   methods : Array[FunctionDecl],
-  class_line : Int,
+  class_line : Int32,
   db : StdlibReflectDb,
 ) -> Array[ValueEntry] {
   let _ = db
@@ -1675,9 +1700,9 @@ fn build_stdlib_all_method_entries(
 /// indent. Returns the 1-indexed line.
 fn stdlib_method_line(
   method_name : String,
-  class_line : Int,
+  class_line : Int32,
   db : StdlibReflectDb,
-) -> Int {
+) -> Int32 {
   let _ = db
   let source = match sandbox_stdlib_base_source() {
     Some(s) => s
@@ -1728,7 +1753,7 @@ fn stdlib_method_line(
 /// ParamMirror>` where ParamMirror is just `{name}`.
 fn build_stdlib_method_mirror(
   method_decl : FunctionDecl,
-  method_line : Int,
+  method_line : Int32,
   db : StdlibReflectDb,
 ) -> Value {
   let _ = db
@@ -1740,7 +1765,7 @@ fn build_stdlib_method_mirror(
       source: None,
       annotations: [],
     },
-    { name: "column", value: IntValue(3L), source: None, annotations: [] },
+    { name: "column", value: IntValue(3L), source: None, annotations: [], },
     {
       name: "displayUri",
       value: StringValue(stdlib_display_uri(method_line)),
@@ -1761,8 +1786,8 @@ fn build_stdlib_method_mirror(
   for tp in method_decl.type_parameters {
     type_params.push(
       ObjectValue([
-        { name: "name", value: StringValue(tp), source: None, annotations: [] },
-        { name: "variance", value: NullValue, source: None, annotations: [] },
+        { name: "name", value: StringValue(tp), source: None, annotations: [], },
+        { name: "variance", value: NullValue, source: None, annotations: [], },
       ]),
     )
   }
@@ -1781,7 +1806,7 @@ fn build_stdlib_method_mirror(
     })
   }
   ObjectValue([
-    { name: "location", value: location, source: None, annotations: [] },
+    { name: "location", value: location, source: None, annotations: [], },
     {
       name: "docComment",
       value: match doc {
@@ -1797,7 +1822,7 @@ fn build_stdlib_method_mirror(
       source: None,
       annotations: [],
     },
-    { name: "modifiers", value: SetValue([]), source: None, annotations: [] },
+    { name: "modifiers", value: SetValue([]), source: None, annotations: [], },
     {
       name: "name",
       value: StringValue(method_decl.name),
@@ -1888,7 +1913,7 @@ fn gold_type_from_annotation(
     )
     return ObjectValue([
       reflect_hidden_member("__kind", StringValue("NullableType")),
-      { name: "baseType", value: inner, source: None, annotations: [] },
+      { name: "baseType", value: inner, source: None, annotations: [], },
     ])
   }
   let base = match pkl_constrained_type_base_name(trimmed) {

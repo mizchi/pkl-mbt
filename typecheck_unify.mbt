@@ -491,7 +491,7 @@ fn substitute_type_member(
   field : TypeMember,
   subs : Array[TypeSubstitution],
 ) -> TypeMember {
-  { name: field.name, typ: substitute_type(field.typ, subs) }
+  { name: field.name, typ: substitute_type(field.typ, subs), }
 }
 
 ///|
@@ -549,7 +549,7 @@ fn record_substitution(
   // type_accepts check is the diagnostic surface, this pass only collects.
   match substitution_lookup(subs, name) {
     Some(_) => ()
-    None => subs.push({ name, typ })
+    None => subs.push({ name, typ, })
   }
 }
 

@@ -1022,8 +1022,11 @@ test "PKL-131: codegen emits pub struct from class declaration" {
   let out = @pkl.codegen(parsed.program, @pkl.MoonBit)
   inspect(out.contains("pub(all) struct Person {"), content="true")
   inspect(out.contains("name : String"), content="true")
-  inspect(out.contains("age : Int"), content="true")
-  inspect(out.contains("derive(Eq, Show)"), content="true")
+  inspect(out.contains("age : Int32"), content="true")
+  inspect(
+    out.contains("#derive(Eq, Debug)\npub(all) struct Person"),
+    content="true",
+  )
 }
 
 ///|
@@ -1032,7 +1035,7 @@ test "PKL-131: codegen maps Pkl scalar types to MoonBit scalars" {
     "class Scalars {\n  i: Int\n  d: Float\n  b: Boolean\n  s: String\n  n: Null\n}",
   )
   let out = @pkl.codegen(parsed.program, @pkl.MoonBit)
-  inspect(out.contains("i : Int"), content="true")
+  inspect(out.contains("i : Int32"), content="true")
   inspect(out.contains("d : Double"), content="true")
   inspect(out.contains("b : Bool"), content="true")
   inspect(out.contains("s : String"), content="true")
@@ -1052,24 +1055,24 @@ test "PKL-131: codegen recurses into Listing / Mapping / Set / Pair generics" {
     "class Containers {\n  xs: Listing<Int>\n  m: Mapping<String, Int>\n  set: Set<String>\n  pair: Pair<Int, String>\n}",
   )
   let out = @pkl.codegen(parsed.program, @pkl.MoonBit)
-  inspect(out.contains("xs : Array[Int]"), content="true")
-  inspect(out.contains("m : Map[String, Int]"), content="true")
-  inspect(out.contains("set : Array[String] /* Set */"), content="true")
-  inspect(out.contains("pair : (Int, String)"), content="true")
+  inspect(out.contains("xs : Array[Int32]"), content="true")
+  inspect(out.contains("m : Map[String, Int32]"), content="true")
+  inspect(out.contains("// Set\n  set : Array[String]"), content="true")
+  inspect(out.contains("pair : (Int32, String)"), content="true")
 }
 
 ///|
 test "PKL-131: codegen strips constraint suffix from base type" {
   let parsed = @pkl.parse_source("class Bound {\n  n: Int(isPositive)\n}")
   let out = @pkl.codegen(parsed.program, @pkl.MoonBit)
-  inspect(out.contains("n : Int"), content="true")
+  inspect(out.contains("n : Int32"), content="true")
 }
 
 ///|
 test "PKL-131: codegen flags union types with TODO comment" {
   let parsed = @pkl.parse_source("class U {\n  v: Int | String\n}")
   let out = @pkl.codegen(parsed.program, @pkl.MoonBit)
-  inspect(out.contains("Unit /* TODO: union Int|String */"), content="true")
+  inspect(out.contains("// TODO: union Int|String\n  v : Unit"), content="true")
 }
 
 ///|
@@ -1078,11 +1081,8 @@ test "PKL-131: codegen emits typealias for each TypeAliasDeclaration" {
     "typealias Username = String\ntypealias UserMap = Mapping<String, Int>",
   )
   let out = @pkl.codegen(parsed.program, @pkl.MoonBit)
-  inspect(out.contains("pub typealias String as Username"), content="true")
-  inspect(
-    out.contains("pub typealias Map[String, Int] as UserMap"),
-    content="true",
-  )
+  inspect(out.contains("pub type Username = String"), content="true")
+  inspect(out.contains("pub type UserMap = Map[String, Int32]"), content="true")
 }
 
 ///|
@@ -2027,7 +2027,7 @@ test "PKL-153: dynamic resource reader services read() on demand" {
   reset_sandbox_io_cache()
   clear_sandbox_resource_readers()
   configure_sandbox_resource_reader("cmd", fn(uri) {
-    Some({ uri, resource_uri: uri, text: "cmd-output:\{uri}" })
+    Some({ uri, resource_uri: uri, text: "cmd-output:\{uri}", })
   })
   let session = AnalysisSession::new()
   session.set_source(
@@ -2976,7 +2976,7 @@ test "PKL-148bi: callable user-class parameter diagnostics are qualified" {
   guard session.eval_path("main.pkl") is EvalError(diagnostics) else { panic() }
   inspect(
     diagnostics[0].message,
-    content="Expected value of type `main#Baz`, but got type `main#Foo`. Value: new Foo {}",
+    content="Expected value of type `main#Baz`, but got type `main#Foo`. Value: new main#Foo {}",
   )
 }
 
@@ -3118,7 +3118,7 @@ test "PKL-148c: constraint expression sees receiver and enclosing methods" {
   }
   inspect(
     message,
-    content="Type constraint `multiply(subtract(add(5, 4), 3), 2) == z` violated. Value: new Y { z = 13 }",
+    content="Type constraint `multiply(subtract(add(5, 4), 3), 2) == z` violated. Value: new constraints7#Y { z = 13 }",
   )
 }
 
@@ -3342,10 +3342,10 @@ test "PKL-148cb: as keeps Listing and Mapping element errors lazy" {
   let source =
     #|import "pkl:test"
     #|local listing = new Listing { 1; 2 } as Listing<String>
-    #|listingOk = test.catchOrNull(() -> listing) == null
+    #|listingOk = listing.length == 2
     #|listingErr = test.catch(() -> listing[0])
     #|local mapping = new Mapping { ["hi"] = 1; ["bye"] = 2 } as Mapping<String, String>
-    #|mappingOk = test.catchOrNull(() -> mapping) == null
+    #|mappingOk = mapping.length == 2
     #|mappingErr = test.catch(() -> mapping["hi"])
     #|mappingKeyErr = test.catch(() -> new Mapping { ["hi"] = 1 } as Mapping<Int, Int>)
   session.set_source("main.pkl", source)
@@ -3376,7 +3376,7 @@ test "PKL-148cc: deferred local Mapping cast keeps earlier dynamic elements" {
     #|    ["hi"] = 1
     #|    ["bye"] = 2
     #|  } as Mapping<String, String>
-    #|  module.catchOrNull(() -> m1) == null
+    #|  m1.length == 2
     #|  module.catch(() -> m1["hi"])
     #|  module.catch(() -> m1["bye"])
     #|  local m2 = new Mapping {
@@ -4017,7 +4017,7 @@ test "PKL-148bm: Mixin object apply mirrors pipe semantics" {
   inspect(rendered.contains("res1 {\n  name = \"Other\""), content="true")
   inspect(rendered.contains("res2 {\n  name = \"Typed\""), content="true")
   inspect(
-    rendered.contains("err1 = \"Expected 1 function arguments but got 2.\""),
+    rendered.contains("err1 = \"Expected 1 function argument but got 2.\""),
     content="true",
   )
   inspect(
@@ -5217,4 +5217,116 @@ test "PKL-160: dynamic object properties are forced independently" {
   let rendered = render_value(value)
   inspect(rendered.contains("unusedBrokenProperty = true"), content="true")
   inspect(rendered.contains("Cannot find property `missing`"), content="true")
+}
+
+///|
+test "Pkl 0.33.1 qualifies user classes in inline values" {
+  let source =
+    #|import "pkl:test"
+    #|class Person { name: String }
+    #|local bird = new Person { name = "Pigeon" }
+    #|text = bird.toString()
+    #|properties = test.catch(() -> new PropertiesRenderer {}.renderValue(bird))
+    #|yaml = test.catch(() -> new YamlRenderer { isStream = true }.renderDocument(bird))
+    #|cast = test.catch(() -> bird as Int)
+    #|pipe = test.catch(() -> 42 |> bird)
+    #|entry = test.catch(() -> new Person { when (false) { [0] = 0 }; ["pigeon"] = true })
+  let session = AnalysisSession::new()
+  session.set_source("sample.pkl", source)
+  guard session.eval_path("sample.pkl") is EvalOk(value) else {
+    fail("fixture did not evaluate")
+  }
+  let rendered = @pkl.render_value(value)
+  let expected = [
+    "text = \"new sample#Person {", "as Properties. Value: new sample#Person { name = ? }",
+    "but got type `sample#Person`. Value: new sample#Person {", "Right operand: new sample#Person {",
+    "Object of type `new sample#Person {}` cannot have an entry.",
+  ]
+  for fragment in expected {
+    guard rendered.contains(fragment) else {
+      fail("missing \{fragment} in \{rendered}")
+    }
+  }
+}
+
+///|
+test "Pkl 0.33.1 renders scientific PCF unit magnitudes" {
+  guard @pkl.eval_source("duration = 1e300.d\nsize = 1e300.b\nsmall = 7.d")
+    is EvalOk(value) else {
+    fail("fixture did not evaluate")
+  }
+  assert_true(
+    @pkl.render_value(value) ==
+    "duration = 1.0E300.d\nsize = 1.0E300.b\nsmall = 7.d",
+  )
+}
+
+///|
+test "Pkl 0.33.1 join calls overridden toString for collection elements" {
+  let source =
+    #|class Bird { function toString(): String = "bird" }
+    #|list = List(new Bird {}).join(",")
+    #|listing = new Listing { new Bird {} }.join(",")
+    #|set = Set(new Bird {}).join(",")
+  let session = AnalysisSession::new()
+  session.set_source("birds.pkl", source)
+  guard session.eval_path("birds.pkl") is EvalOk(value) else {
+    fail("fixture did not evaluate")
+  }
+  assert_true(
+    @pkl.render_value(value) ==
+    "list = \"bird\"\nlisting = \"bird\"\nset = \"bird\"",
+  )
+}
+
+///|
+test "Pkl 0.33.1 test catch forces its returned value" {
+  let source =
+    #|import "pkl:test"
+    #|cast = test.catch(() -> new Listing { 1 } as Listing<String>)
+    #|nested = test.catchOrNull(() -> new Dynamic { foo { bar = throw("deferred") } })
+  let session = AnalysisSession::new()
+  session.set_source("catch0331.pkl", source)
+  let value = match session.eval_path("catch0331.pkl") {
+    EvalOk(value) => value
+    EvalError(diagnostics) => fail(diagnostics[0].message)
+  }
+  let rendered = @pkl.render_value(value)
+  assert_true(
+    rendered.contains(
+      "Expected value of type `String`, but got type `Int`. Value: 1",
+    ),
+  )
+  assert_true(rendered.contains("nested = \"deferred\""))
+}
+
+///|
+test "Pkl 0.33.1 reflection excludes glob imports" {
+  let source =
+    #|import "pkl:reflect"
+    #|import* "child/*.pkl" as globbed
+    #|imports = reflect.Module(module).imports
+  let session = AnalysisSession::new()
+  @pkl.register_import_glob("reflect0331.pkl", "child/*.pkl", [])
+  session.set_source("reflect0331.pkl", source)
+  let value = match session.eval_path("reflect0331.pkl") {
+    EvalOk(value) => value
+    EvalError(diagnostics) => fail(diagnostics[0].message)
+  }
+  assert_true(
+    @pkl.render_value(value) == "imports = Map(\"reflect\", \"pkl:reflect\")",
+  )
+}
+
+///|
+test "Pkl 0.33.1 Map round-trips Dynamic entries with non-string keys" {
+  let source =
+    #|map = Map(-1, 2, "name", 3, 0, 4, 1, 5).toDynamic().toMap()
+  guard @pkl.eval_source(source) is EvalOk(value) else {
+    fail("fixture did not evaluate")
+  }
+  inspect(
+    @pkl.render_value(value),
+    content="map = Map(-1, 2, \"name\", 3, 0, 4, 1, 5)",
+  )
 }

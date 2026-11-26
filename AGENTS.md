@@ -38,8 +38,8 @@
 
 ## 現在の開発状況
 
-- 現在 version は `0.7.0` (`moon.mod`)。
-- 上流の Apple Pkl 0.32.1 LanguageSnippetTests に対する gold-match: **416 / 416 (100.0%)**。確認は `pkf run coverage` で。
+- 現在 version は `0.7.1` (`moon.mod`)。
+- 上流の Apple Pkl 0.33.1 LanguageSnippetTests に対する PCF gold-match は **426 / 476 (89.5%)**。fixture ごとに 10 秒の上限を設けて計測した。
 - カテゴリ別の内訳と最終更新は `README.md` / `TODO.md` が source of truth。
 - 0.2.0 で追加された embedded-API: `configure_sandbox_resource_reader(scheme, fn)`、 `extends` chain の base-local 解決、 cross-module recursive function、 `Listing<T>` 返り値推論、 `mpkl test --junit-reports <dir>`。 詳細は `README.md` の "0.2.0 highlights"。
 
@@ -47,11 +47,12 @@
 
 GitHub Issues に「user impact 順」で並んでいる。次セッションは **必ず最初に tracking issue を見る**:
 
+- **[#45 Tracking: Apple Pkl 0.33.1 compatibility gaps](https://github.com/mizchi/pkl-mbt/issues/45)** — 残りの 50 fixture と release gate の状況を追跡中。クラッシュとハングは [#38](https://github.com/mizchi/pkl-mbt/issues/38)。
 - **[#32 Tracking: Apple Pkl 0.32.1 compatibility gaps](https://github.com/mizchi/pkl-mbt/issues/32)** — 追加・変更された 17 fixture はすべて gold-match へ復帰し、0.7.0 release gate と文書同期を確認済み。
 
 個別 issue / release backlog (impact 大きい順):
 
-- `TODO.md` Current DIFF Snapshot — with-gold fixture は全件一致。次は NOGOLD の診断契約または open issue を user impact 順に選ぶ。
+- `TODO.md` Current DIFF Snapshot — Apple Pkl 0.33.1 で差分が出た fixture のうち、クラッシュやハングを優先して調べる。
 - [#1 Evaluate Apple Pkl stdlib modules](https://github.com/mizchi/pkl-mbt/issues/1) — `analyze` / `benchmark` / `release` module surface と長期 stdlib parity。
 - #17 YAML Parser complex mapping keys — `api/yamlParser6` の gold-match 後に close 済み。
 - #6 XML / Protobuf renderer bodies — upstream XML / Protobuf text fixtures の通過後に close 済み。

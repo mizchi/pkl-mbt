@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct Diagnostic {
   message : String
   // PKL-107: optional source position. `start` / `end` are absolute
@@ -6,27 +7,29 @@ pub(all) struct Diagnostic {
   // (synthetic diagnostic, post-eval rewrite, or a site that hasn't
   // been wired through yet). The CLI projects `start` onto a
   // `line:column` pair by walking the source.
-  start : Int
-  end : Int
-} derive(Eq, Debug)
+  start : Int32
+  end : Int32
+}
 
 ///|
 /// Helper for the common path: a diagnostic with no recorded position.
 /// Sites that have a CST node in hand should construct
 /// `Diagnostic::{ message, start, end }` directly instead.
 fn diag(message : String) -> Diagnostic {
-  { message, start: -1, end: -1 }
+  { message, start: -1, end: -1, }
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct UnsupportedSyntax {
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
   text : String
   kind : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum BinaryOp {
   Add
   Subtract
@@ -47,15 +50,17 @@ pub(all) enum BinaryOp {
   Is
   As
   Pipe
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum UnaryOp {
   Negate
   Not
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Expr {
   IntLiteral(Int64)
   FloatLiteral(Double)
@@ -102,42 +107,48 @@ pub(all) enum Expr {
   NullSafeCallExpr(Expr, Array[Expr])
   UnsupportedExpr
   ErrorExpr(String)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ObjectMember {
   name : String
   type_name : String?
   value : Expr
   annotations : Array[Annotation]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct MappingEntry {
   key : Expr
   value : Expr
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ImportDecl {
   uri : String
   import_name : String
   is_glob : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ModuleRelationKind {
   ModuleAmends
   ModuleExtends
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ModuleRelation {
   kind : ModuleRelationKind
   uri : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Binding {
   name : String
   type_name : String?
@@ -163,14 +174,15 @@ pub(all) struct Binding {
   // real module property. Defaults to `false`; only the object-body
   // pre-registration sites set it `true`.
   sibling_slot : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Declaration {
   ClassDeclaration(ClassDecl)
   FunctionDeclaration(FunctionDecl)
   TypeAliasDeclaration(TypeAliasDecl)
-} derive(Eq, Debug)
+}
 
 ///|
 /// PKL-128d: structured capture of a single annotation that precedes
@@ -190,20 +202,23 @@ pub(all) enum Declaration {
 /// downstream consumer can lex/parse the body when needed, and the
 /// AST avoids carrying a second Expr-tree shape for arguments that
 /// the evaluator never sees.
+#derive(Eq, Debug)
 pub(all) struct Annotation {
   class_name : String
   body_kind : AnnotationBodyKind
   body_text : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum AnnotationBodyKind {
   NoBody
   ParenBody
   BraceBody
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ClassDecl {
   name : String
   // PKL-089: optional list of type parameter names (`class Box<T, U>` →
@@ -227,17 +242,19 @@ pub(all) struct ClassDecl {
   // class itself cannot be instantiated and may host abstract methods
   // that concrete subclasses must override.
   is_abstract : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ClassProperty {
   name : String
   type_name : String?
   value : Expr?
   annotations : Array[Annotation]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct FunctionDecl {
   name : String
   // PKL-090: optional list of type parameter names (`function id<T>(...)` →
@@ -262,15 +279,17 @@ pub(all) struct FunctionDecl {
   // class declaration would otherwise be ambiguous with a partial
   // declaration the parser had failed to consume.
   is_abstract : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct FunctionParameter {
   name : String
   type_name : String?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TypeAliasDecl {
   name : String
   // PKL-115: optional list of type parameter names (`typealias Box<T> = ...` →
@@ -282,9 +301,10 @@ pub(all) struct TypeAliasDecl {
   // PKL-128d: annotations attached to this `typealias` declaration in
   // source order. Empty when no annotation precedes the keyword.
   annotations : Array[Annotation]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Program {
   module_name : String?
   module_relation : ModuleRelation?
@@ -296,12 +316,13 @@ pub(all) struct Program {
   // source order. Empty when no annotation precedes the keyword (or
   // no explicit `module` header is present at all).
   module_annotations : Array[Annotation]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq)
 pub(all) struct ParseResult {
   root : @cst.SyntaxNode
   program : Program
   diagnostics : Array[Diagnostic]
   unsupported_syntax : Array[UnsupportedSyntax]
-} derive(Eq)
+}

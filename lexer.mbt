@@ -6,7 +6,7 @@ priv struct Token {
 
 ///|
 fn Token::new(kind : @cst.SyntaxKind, text : String) -> Token {
-  Token::{ kind, text }
+  Token::{ kind, text, }
 }
 
 ///|
@@ -22,17 +22,17 @@ fn Token::text(self : Token) -> String {
 ///|
 priv struct Lexer {
   input : String
-  len : Int
-  mut pos : Int
+  len : Int32
+  mut pos : Int32
 }
 
 ///|
 fn Lexer::new(input : String) -> Lexer {
-  Lexer::{ input, len: input.length(), pos: 0 }
+  Lexer::{ input, len: input.length(), pos: 0, }
 }
 
 ///|
-fn Lexer::char_at(self : Lexer, index : Int) -> Char {
+fn Lexer::char_at(self : Lexer, index : Int32) -> Char {
   self.input[index].to_int().unsafe_to_char()
 }
 
@@ -71,7 +71,7 @@ fn is_horizontal_space(c : Char) -> Bool {
 }
 
 ///|
-fn Lexer::slice_from(self : Lexer, start : Int) -> String {
+fn Lexer::slice_from(self : Lexer, start : Int32) -> String {
   String::unsafe_substring(self.input, start~, end=self.pos)
 }
 
@@ -82,8 +82,8 @@ fn Lexer::slice_from(self : Lexer, start : Int) -> String {
 /// `(...)` argument via `skip_raw_interp_arg`.
 fn Lexer::is_raw_interp_marker(
   self : Lexer,
-  at : Int,
-  hash_count : Int,
+  at : Int32,
+  hash_count : Int32,
 ) -> Bool {
   if at + 1 + hash_count >= self.len {
     return false
@@ -107,9 +107,9 @@ fn Lexer::is_raw_interp_marker(
 /// string can't close the outer interpolation prematurely.
 fn Lexer::skip_raw_interp_arg(
   self : Lexer,
-  marker_at : Int,
-  hash_count : Int,
-) -> Int {
+  marker_at : Int32,
+  hash_count : Int32,
+) -> Int32 {
   let mut j = marker_at + 1 + hash_count + 1
   let mut depth = 1
   while j < self.len && depth > 0 {
@@ -139,7 +139,7 @@ fn Lexer::skip_raw_interp_arg(
 /// here. Handles single-line / heredoc non-raw and raw forms with
 /// arbitrary hash counts. Used by `skip_raw_interp_arg` so a `)`
 /// inside a nested string can't terminate the outer interpolation.
-fn Lexer::skip_nested_string_at(self : Lexer, start : Int) -> Int {
+fn Lexer::skip_nested_string_at(self : Lexer, start : Int32) -> Int32 {
   if start >= self.len {
     return start
   }

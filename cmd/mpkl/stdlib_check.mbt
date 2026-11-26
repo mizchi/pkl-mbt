@@ -87,7 +87,7 @@ fn stdlib_public_symbols(source : String) -> Array[StdlibPublicSymbol] {
       if index + 1 < compact.length() {
         let name = stdlib_symbol_name(compact[index + 1])
         if name != "" {
-          result.push({ kind: head, name })
+          result.push({ kind: head, name, })
         }
       }
       continue
@@ -101,7 +101,7 @@ fn stdlib_public_symbols(source : String) -> Array[StdlibPublicSymbol] {
     if line.find(":") is Some(_) || line.find("=") is Some(_) {
       let name = stdlib_symbol_name(head)
       if name != "" {
-        result.push({ kind: "property", name })
+        result.push({ kind: "property", name, })
       }
     }
   }
@@ -153,7 +153,7 @@ fn stdlib_missing_symbol_diagnostic(
 
 ///|
 test "stdlib symbol differential ignores unrelated imported diagnostics" {
-  let symbol : StdlibPublicSymbol = { kind: "property", name: "current" }
+  let symbol : StdlibPublicSymbol = { kind: "property", name: "current", }
   inspect(
     stdlib_missing_symbol_diagnostic("Cannot find property `List`.", symbol),
     content="false",
@@ -162,7 +162,7 @@ test "stdlib symbol differential ignores unrelated imported diagnostics" {
     stdlib_missing_symbol_diagnostic("Cannot find property `current`.", symbol),
     content="true",
   )
-  let class_symbol : StdlibPublicSymbol = { kind: "class", name: "Release" }
+  let class_symbol : StdlibPublicSymbol = { kind: "class", name: "Release", }
   inspect(
     stdlib_missing_symbol_diagnostic(
       "Cannot find type `stdlib.Release?`.", class_symbol,
@@ -172,7 +172,7 @@ test "stdlib symbol differential ignores unrelated imported diagnostics" {
 }
 
 ///|
-fn run_stdlib_symbol_check(args : Array[String], start : Int) -> Unit {
+fn run_stdlib_symbol_check(args : Array[String], start : Int32) -> Unit {
   let mut total = 0
   let mut failed = 0
   for i = start; i < args.length(); i = i + 1 {
@@ -222,7 +222,7 @@ fn run_stdlib_symbol_check(args : Array[String], start : Int) -> Unit {
   }
   println("stdlib-symbols: \{total - failed} / \{total} resolved")
   if failed > 0 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 
@@ -660,6 +660,6 @@ fn run_stdlib_check() -> Unit {
   let passed = total - failed
   println("stdlib: \{passed} / \{total} passed")
   if failed > 0 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
